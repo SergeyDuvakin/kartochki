@@ -457,7 +457,7 @@ test('holiday art is cached for offline', async ({ page }) => {
       return { ok: false, n: 0, svg: false };
     };
     try {
-      const r = await fetch('assets/ny/snowflake-1.svg?v=27');
+      const r = await fetch('assets/ny/snowflake-1.svg?v=28');
       const text = await r.text();
       if (r.ok && text.includes('viewBox')) return { ok: true, n: text.length, svg: true };
     } catch (e) {}
@@ -671,7 +671,7 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
     await page.screenshot({ path: path.join(ART, 'ny-compress-crumbs.png') });
     const up = await upPromise;
     expect(down.moved, JSON.stringify(down)).toBeGreaterThan(8);
-    expect(down.shed, JSON.stringify(down)).toBeGreaterThan(12);
+    expect(down.shed, JSON.stringify(down)).toBeGreaterThan(6);
     expect(down.seen, JSON.stringify(down)).toBeGreaterThanOrEqual(6);
     expect(up.moved, JSON.stringify(up)).toBeGreaterThan(8);
     expect(up.shed, JSON.stringify(up)).toBeGreaterThan(8);

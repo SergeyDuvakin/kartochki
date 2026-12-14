@@ -1,5 +1,5 @@
 'use strict';
-const APP_V = 27;
+const APP_V = 28;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 function nyInSeason(date){ const m=date.getMonth(), d=date.getDate(); return (m===11 && d>=14) || (m===0 && d<=15); }
@@ -113,16 +113,16 @@ function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=27" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=28" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=27">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=28">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=27`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=28`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
@@ -181,7 +181,7 @@ function layout(){ const H=cardH(), st=$('#stack'); document.documentElement.sty
     list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
       el.style.opacity = 1;
       el.style.transform = c.id===cur.id ? 'translate3d(0,0,0)' : `translate3d(0,${bottom + (i<iy?i:i-1)*10}px,0) scale(.94)`; });
-    st.style.height=H+'px'; return; }
+    st.style.height=H+'px'; seatOpen(); return; }
   list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.opacity=1; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
     el.style.transform=`translate3d(0,${i*STRIP + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0)}px,0)`; });
@@ -227,29 +227,93 @@ $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.
   document.body.appendChild(m); const off=ev=>{ if(m.contains(ev.target)) return; document.removeEventListener('pointerdown',off,true); closeCtx(); }; setTimeout(()=>document.addEventListener('pointerdown',off,true),0); };
 
 /* ---------- open card ---------- */
-function drawCode(canvas,c){ const bcid=(FORMATS.find(f=>f[0]===c.format)||[0,'code128'])[1];
-  const opts={bcid,text:String(c.number),scale:4,includetext:false,backgroundcolor:'FFFFFF'};
-  if(bcid==='pdf417') opts.scale=3; if(!['qrcode','datamatrix','azteccode','pdf417'].includes(bcid)) opts.height=24;
-  const sq0=['qrcode','datamatrix','azteccode'].includes(bcid); canvas.style.width = sq0?'62%':'100%'; canvas.parentElement.classList.toggle('sq',sq0);
-  if(!window.bwipjs){ drawCached(canvas,c); retryCode(canvas,c); return; }
-  let ok=false; try{ bwipjs.toCanvas(canvas,opts); ok=true; }catch(e){ try{bwipjs.toCanvas(canvas,{...opts,bcid:'code128'}); ok=true;}catch(_){} }
-  if(ok) rememberCode(c,canvas);
-  const sq=['qrcode','datamatrix','azteccode'].includes(bcid); canvas.style.width = sq?'62%':'100%'; canvas.parentElement.classList.toggle('sq',sq); }
+/* Quiet zones are in modules. Linear codes use the larger ISO side so padding can stay symmetric.
+   Matrix symbols are drawn at two pixels per scale unit, so their padding number is twice the module count. */
+const CODE_QUIET={qrcode:8,datamatrix:2,azteccode:2,ean13:11,ean8:7,upca:9,code128:10,code39:10,interleaved2of5:10,rationalizedCodabar:10,pdf417:2};
+const CODE_MATRIX={qrcode:1,datamatrix:1,azteccode:1};
+function bcidOf(format){ return (FORMATS.find(f=>f[0]===format)||[0,'code128'])[1]; }
+function codeRoom(){
+  const card=document.querySelector('#stack .card.open')||document.querySelector('#stack .card');
+  const w=card?card.getBoundingClientRect().width:Math.min(innerWidth-40,420);
+  return Math.max(168, Math.round(w-8*2-16*2));
+}
+function codeOpts(bcid,text,scale,barH){
+  const opts={bcid,text:String(text),scale,includetext:false,backgroundcolor:'FFFFFF',barcolor:'000000'};
+  const q=CODE_QUIET[bcid]||10;
+  if(CODE_MATRIX[bcid]) opts.padding=q;
+  else { opts.paddingwidth=q; opts.paddingheight=2; if(bcid!=='pdf417') opts.height=barH||11; }
+  return opts;
+}
+function placeCanvas(canvas){
+  const dpr=Math.max(1, Math.round(devicePixelRatio||1));
+  canvas.style.width=(canvas.width/dpr)+'px'; canvas.style.height=(canvas.height/dpr)+'px';
+}
+function seatOpen(){
+  const v=$('#viewer'), el=document.querySelector('#stack .card.open'), st=$('#stack');
+  if(!v||v.classList.contains('hidden')||!el||!st) return;
+  const gap=18;
+  v.style.maxHeight='none'; v.style.overflowY='visible';
+  const viewH=v.offsetHeight, cardHgt=el.offsetHeight;
+  const free=innerHeight-(cardHgt+gap+viewH);
+  const target=18+Math.max(0, Math.round(free/2)-8);
+  el.style.transform='translate3d(0,'+Math.round(target-st.getBoundingClientRect().top)+'px,0)';
+  const r=el.getBoundingClientRect();
+  const top=Math.round(r.bottom+gap);
+  v.style.left=Math.round(r.left)+'px';
+  v.style.width=Math.round(r.width)+'px';
+  v.style.right='auto'; v.style.maxWidth='none';
+  v.style.top=top+'px';
+  const room=innerHeight-top-8;
+  if(viewH>room+1){ v.style.maxHeight=Math.max(140,room)+'px'; v.style.overflowY='auto'; }
+}
+function paintCode(canvas,c,opt){
+  const text=String(c.number??'').trim();
+  const empty=canvas.id==='vCode'?$('#vEmpty'):null;
+  if(!text){ canvas.width=canvas.height=0; canvas.style.width=canvas.style.height='0px'; canvas.classList.add('hidden'); if(empty) empty.classList.remove('hidden'); return false; }
+  canvas.classList.remove('hidden'); if(empty) empty.classList.add('hidden');
+  if(!window.bwipjs) return null;
+  const want=bcidOf(c.format);
+  const maxCss=(opt&&opt.max)||codeRoom();
+  const dpr=Math.max(1, Math.round(devicePixelRatio||1));
+  const matrix=!!CODE_MATRIX[want];
+  const cap=matrix?Math.min(maxCss,196):Math.min(maxCss,292);
+  const maxPx=Math.floor(cap*dpr);
+  const maxH=Math.floor((matrix?cap:want==='pdf417'?150:400)*dpr);
+  const draw=(bcid,scale,barH)=>{ try{ bwipjs.toCanvas(canvas, codeOpts(bcid,text,scale,barH)); return bcid; }catch(e){ return ''; } };
+  let chosen=2, used=want;
+  for(let s=2;s<=12;s++){
+    const got=draw(want,s)||draw('code128',s);
+    if(!got) break;
+    used=got;
+    if(canvas.width<=maxPx && canvas.height<=maxH) chosen=s; else break;
+  }
+  draw(used, chosen)||draw('code128', chosen);
+  if(!CODE_MATRIX[used] && used!=='pdf417' && canvas.height>8){
+    const target=Math.round(80*dpr);
+    const mm=Math.max(8, Math.min(32, 11*target/canvas.height));
+    draw(used, chosen, Math.round(mm*10)/10);
+  }
+  placeCanvas(canvas);
+  return true;
+}
+function drawCode(canvas,c){
+  const painted=paintCode(canvas,c);
+  if(painted===null){ drawCached(canvas,c); retryCode(canvas,c); return; }
+  if(painted) rememberCode(c,canvas);
+}
 /* offline: bundled renderer, rendered codes remembered locally, retry instead of a blank area */
 let bwipP=null; function needBwip(){ if(window.bwipjs) return Promise.resolve(); return bwipP ||= new Promise((r,j)=>{ const s=document.createElement('script'); s.src='vendor/bwip-js-4.11.4.min.js?r='+Date.now(); s.onload=()=>window.bwipjs?r():j(); s.onerror=j; document.head.appendChild(s); }).catch(e=>{ bwipP=null; throw e; }); }
 let retryT=0; function retryCode(canvas,c,n=0){ clearTimeout(retryT); if(cur!==c) return;
   retryT=setTimeout(()=>{ if(cur!==c) return; (window.bwipjs?Promise.resolve():needBwip()).then(()=>{ if(cur===c) drawCode(canvas,c); }).catch(()=>retryCode(canvas,c,n+1)); }, Math.min(4000,400+n*600)); }
-const codeKey=c=>'code_'+hash(c.format+'|'+c.number);
+const codeKey=c=>'code_'+hash(c.format+'|'+c.number+'|fit2');
 function codeCache(){ try{ return JSON.parse(localStorage.getItem('codes')||'{}'); }catch(e){ return {}; } }
 function rememberCode(c,canvas){ try{ const m=codeCache(), k=codeKey(c); if(m[k]) return; m[k]=canvas.toDataURL('image/png'); localStorage.setItem('codes',JSON.stringify(m)); }catch(e){} }
 function drawCached(canvas,c){ const u=codeCache()[codeKey(c)]; const x=canvas.getContext('2d');
-  if(!u){ canvas.width=1; canvas.height=1; return; } const im=new Image(); im.onload=()=>{ if(cur!==c) return; canvas.width=im.naturalWidth; canvas.height=im.naturalHeight; x.drawImage(im,0,0); }; im.src=u; }
+  if(!u){ canvas.width=1; canvas.height=1; return; } const im=new Image(); im.onload=()=>{ if(cur!==c && canvas.id==='vCode') return; canvas.width=im.naturalWidth; canvas.height=im.naturalHeight; x.imageSmoothingEnabled=false; x.drawImage(im,0,0); placeCanvas(canvas); if(canvas.id==='vCode') seatOpen(); }; im.src=u; }
 function warmCodes(){ // pre-render every card's code so the next offline open has it
   if(!window.bwipjs) return; const keep={}, m=codeCache(); let changed=false;
   for(const c of cards){ const k=codeKey(c); if(m[k]){ keep[k]=m[k]; continue; }
-    try{ const cv=document.createElement('canvas'); const bcid=(FORMATS.find(f=>f[0]===c.format)||[0,'code128'])[1];
-      const o={bcid,text:String(c.number),scale:4,includetext:false,backgroundcolor:'FFFFFF'}; if(bcid==='pdf417') o.scale=3; if(!['qrcode','datamatrix','azteccode','pdf417'].includes(bcid)) o.height=24;
-      try{ bwipjs.toCanvas(cv,o); }catch(e){ bwipjs.toCanvas(cv,{...o,bcid:'code128'}); } keep[k]=cv.toDataURL('image/png'); changed=true; }catch(e){} }
+    try{ const cv=document.createElement('canvas'); if(paintCode(cv,c)===false) continue; keep[k]=cv.toDataURL('image/png'); changed=true; }catch(e){} }
   if(changed||Object.keys(keep).length!==Object.keys(m).length) try{ localStorage.setItem('codes',JSON.stringify(keep)); }catch(e){} }
 function prettyNum(c){ let n=String(c.display||'').trim(); if(!n){ n=String(c.number); if(n.length>24) return ''; }
   return /^\d{8,}$/.test(n) ? n.replace(/(\d{4})(?=\d)/g,'$1 ') : n; }
@@ -260,10 +324,14 @@ function openCard(c){ cur=c; openedAt=Date.now(); haptic('light'); closeCtx();
   document.body.classList.add('is-open'); layout();
   const el=els.get(c.id); el.classList.remove('shine'); void el.offsetWidth; el.classList.add('shine');
   setTimeout(()=>{ if(cur&&cur.id===c.id) nyCrumble(el,'open'); }, 680); setTimeout(()=>burst(el),900);
+  const pass=$('#vPass'); if(pass){ pass.style.background=c.color||'#f4a7b9'; }
   drawCode($('#vCode'),c); const n=prettyNum(c); $('#vNum').textContent=n; $('#numRow').classList.toggle('hidden',!n);
-  const v=$('#viewer'); v.style.top = (want + cardH() + 18)+'px'; v.classList.remove('hidden');
+  $('#numRow').classList.toggle('long', String(c.display||c.number||'').replace(/\s/g,'').length>18);
+  const v=$('#viewer'); v.classList.remove('hidden'); seatOpen();
   c.uses=(c.uses||0)+1; c.last=Date.now(); save(c).catch(()=>{}); try{ localStorage.setItem('mirror',JSON.stringify(cards)); }catch(e){} setBright(true); try{tg&&tg.BackButton.show();}catch(e){} }
-function closeViewer(){ if(!cur) return; cur=null; clearTimeout(retryT); document.body.classList.remove('is-open'); $('#viewer').classList.add('hidden'); setBright(false); syncBack(); layout(); }
+function closeViewer(){ if(!cur) return; cur=null; clearTimeout(retryT); document.body.classList.remove('is-open');
+  const v=$('#viewer'); v.classList.add('hidden'); v.style.top=v.style.left=v.style.width=v.style.maxHeight=v.style.maxWidth=v.style.right='';
+  setBright(false); syncBack(); layout(); }
 function setBright(on){ try{ if(tg && tg.isVersionAtLeast('8.0') && tg.setBrightness) tg.setBrightness(on?1:-1); }catch(e){} }
 document.addEventListener('click',e=>{ if(!cur||Date.now()-openedAt<400) return; if(e.target.closest('#viewer,.sheet-wrap,.ctx')) return;
   if(e.target.closest('.card')||e.target===document.body||e.target.closest('.stack')||e.target===document.documentElement) closeViewer(); });
@@ -704,12 +772,8 @@ let lookMode='open';
 function lookSource(){ return artS||{mode:draft.artMode,color:draft.color,url:draft.artURL,crop:draft.artCrop,w:draft.artW,h:draft.artH,tone:draft.artTone}; }
 function lookFace(){ const s=lookSource(); const show=s.mode==='image'&&s.url; return faceOf({color:s.color,mode:show?'image':'color',url:show?s.url:'',crop:s.crop,w:s.w,h:s.h,tone:s.tone}); }
 function paintLookCode(canvas, c){
-  const bcid=(FORMATS.find(f=>f[0]===c.format)||[0,'code128'])[1];
-  const opts={bcid,text:String(c.number||'0'),scale:3,includetext:false,backgroundcolor:'FFFFFF'};
-  if(bcid==='pdf417') opts.scale=2; if(!['qrcode','datamatrix','azteccode','pdf417'].includes(bcid)) opts.height=18;
-  const sq=['qrcode','datamatrix','azteccode'].includes(bcid);
-  canvas.style.width=sq?'62%':'100%'; canvas.parentElement.classList.toggle('sq', sq);
-  const draw=()=>{ try{ bwipjs.toCanvas(canvas, opts); }catch(e){ try{ bwipjs.toCanvas(canvas,{...opts,bcid:'code128'}); }catch(_){} } };
+  const max=canvas.parentElement && canvas.parentElement.clientWidth>40 ? canvas.parentElement.clientWidth : 240;
+  const draw=()=>{ paintCode(canvas, {number:c.number||'0', format:c.format}, {max}); };
   if(window.bwipjs) draw(); else needBwip().then(()=>{ if(isShown('#look')&&lookMode==='open') draw(); }).catch(()=>{});
 }
 function paintLook(){
