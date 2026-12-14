@@ -86,7 +86,6 @@ function readCode() {
     top: y,
     run,
     minRun,
-    name: document.querySelector('#vName').textContent,
     passBg: getComputedStyle(document.querySelector('#vPass')).backgroundColor,
     panelBg: getComputedStyle(document.querySelector('#viewer .panel')).backgroundColor,
     inset: Math.min(pass.left, innerWidth - pass.right),
@@ -113,8 +112,22 @@ test('every format stays pure black on white and still decodes', async ({ page }
     expect(Math.abs(seen.h - seen.cssH * seen.dpr), sample.format).toBeLessThan(0.6);
     expect(seen.panelBg).toBe('rgb(255, 255, 255)');
     expect(seen.passBg).not.toBe('rgb(255, 255, 255)');
-    expect(seen.name).toBe(sample.name);
+    expect(await page.locator('#vPass h2')).toHaveCount(0);
     expect(seen.snow).toBe(0);
+    const gap = await page.evaluate(() => {
+      const card = document.querySelector('#stack .card.open').getBoundingClientRect();
+      const pass = document.querySelector('#vPass').getBoundingClientRect();
+      return {
+        gap: pass.top - card.bottom,
+        left: Math.abs(pass.left - card.left),
+        right: Math.abs(pass.right - card.right),
+        overlap: pass.top < card.bottom - 0.5,
+      };
+    });
+    expect(gap.overlap, sample.format).toBe(false);
+    expect(gap.gap, sample.format).toBeGreaterThanOrEqual(12);
+    expect(gap.left, sample.format).toBeLessThan(2);
+    expect(gap.right, sample.format).toBeLessThan(2);
     expect(seen.inset).toBeGreaterThan(10);
     expect(seen.numInside, sample.format).toBe(true);
     expect(seen.copyOwnsNumber).toBe(true);
@@ -137,7 +150,7 @@ test('every format stays pure black on white and still decodes', async ({ page }
 test('a card without a code stays quiet, and the number still copies', async ({ page, browserName }) => {
   await boot(page, { empty: true });
   await show(page, { id: 'blank', name: 'Пустая', number: '', format: 'Code128', color: '#e7c6ef', order: 0, uses: 0 });
-  await expect(page.locator('#vName')).toHaveText('Пустая');
+  await expect(page.locator('#vPass')).not.toContainText('Пустая');
   await expect(page.locator('#vEmpty')).toBeVisible();
   await expect(page.locator('#vCode')).toBeHidden();
   expect(await page.evaluate(() => document.querySelector('#vCode').width)).toBe(0);
@@ -151,6 +164,56 @@ test('a card without a code stays quiet, and the number still copies', async ({ 
     await page.click('#copyBtn');
     await expect(page.locator('.toast.on')).toBeVisible();
   }
+});
+
+test('the code panel stays below the card at every phone width', async ({ page }) => {
+  await boot(page, { empty: true });
+  const cards = [
+    { id: 'ean', name: 'Пятёрочка', number: '2604117099445', format: 'EAN-13', color: '#f4a9a8' },
+    { id: 'qr', name: 'Магнит', number: 'E7000002422988486', format: 'QRCode', color: '#f2b5b8' },
+    { id: 'itf', name: 'METRO', number: '6430104400975613021711', format: 'ITF', color: '#aec3ee', display: '6430104400975613021711' },
+    { id: 'pdf', name: 'Ашан', number: 'PDF-417-OK', format: 'PDF417', color: '#9fd3c7' },
+    { id: 'dm', name: 'Матрица', number: 'DM-1', format: 'DataMatrix', color: '#b7dfb9' },
+    { id: 'az', name: 'Ацтек', number: 'AZ-1', format: 'Aztec', color: '#fbe0a7' },
+  ];
+  for (const card of cards) {
+    await show(page, { ...card, order: 0, uses: 0 });
+    for (const width of [320, 375, 414, 430]) {
+      await page.waitForTimeout(450);
+      await page.evaluate(() => { document.querySelector('#stack').click(); });
+      await expect(page.locator('#viewer')).toBeHidden();
+      await page.setViewportSize({ width, height: 700 });
+      await openTop(page);
+      await page.locator('#viewer:not(.hidden)').waitFor();
+      await page.waitForFunction(() => document.querySelector('#vCode').width > 8);
+      const box = await page.evaluate(() => {
+        const card = document.querySelector('#stack .card.open').getBoundingClientRect();
+        const pass = document.querySelector('#vPass').getBoundingClientRect();
+        const sc = document.querySelector('#scroller');
+        return {
+          gap: pass.top - card.bottom,
+          left: Math.abs(pass.left - card.left),
+          right: Math.abs(pass.right - card.right),
+          scrolls: sc.scrollHeight > sc.clientHeight + 8 || document.querySelector('#viewer').scrollHeight > document.querySelector('#viewer').clientHeight + 8,
+          fits: pass.bottom <= innerHeight + 1 || document.querySelector('#viewer').scrollHeight > document.querySelector('#viewer').clientHeight,
+        };
+      });
+      expect(box.gap, card.format + ' ' + width).toBeGreaterThanOrEqual(12);
+      expect(box.left, card.format + ' ' + width).toBeLessThan(2);
+      expect(box.right, card.format + ' ' + width).toBeLessThan(2);
+      expect(box.fits, card.format + ' ' + width).toBe(true);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 520 });
+  await show(page, { id: 'tall', name: 'Магнит', number: 'E7000002422988486', format: 'QRCode', color: '#f2b5b8', order: 0, uses: 0 });
+  const scroll = await page.evaluate(() => {
+    const v = document.querySelector('#viewer');
+    const card = document.querySelector('#stack .card.open').getBoundingClientRect();
+    const pass = document.querySelector('#vPass').getBoundingClientRect();
+    return { gap: pass.top - card.bottom, canScroll: v.scrollHeight > v.clientHeight + 4 };
+  });
+  expect(scroll.gap).toBeGreaterThanOrEqual(12);
+  expect(scroll.canScroll).toBe(true);
 });
 
 test('reduced motion opens the code window without the rise', async ({ page }) => {
