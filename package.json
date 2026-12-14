@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "test": "playwright test",
+    "art:check": "node tools/art/build-ny.mjs --check",
     "test:chromium": "playwright test --project=chromium",
     "test:webkit": "playwright test --project=webkit"
   },
