@@ -1,5 +1,5 @@
 'use strict';
-const APP_V = 26;
+const APP_V = 27;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 function nyInSeason(date){ const m=date.getMonth(), d=date.getDate(); return (m===11 && d>=14) || (m===0 && d<=15); }
@@ -113,16 +113,16 @@ function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=26" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=27" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=26">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=27">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=26`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=27`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
@@ -839,25 +839,7 @@ function bubbles(FX,N,local){
   if(run) requestAnimationFrame(tick);
   document.addEventListener('visibilitychange',()=>{ const was=run; run=!RM&&!document.hidden; if(run&&!was){ last=performance.now(); requestAnimationFrame(tick);} });
 }
-const FLAKES=['snowflake-1','snowflake-2','snowflake-3','snowflake-4','flake-dot','flake-dot'];
-function snowFall(FX,N){
-  const bs=[];
-  for(let i=0;i<N;i++){ const e=document.createElement('img'); e.className='flake'; e.alt=''; e.draggable=false;
-    e.src='assets/ny/'+FLAKES[i%FLAKES.length]+'.svg?v=26';
-    const s=11+(i*5)%14; e.style.width=e.style.height=s+'px'; FX.appendChild(e);
-    bs.push({e,s,x:((i*97)%100)/100*(Math.max(FX.clientWidth,innerWidth)||360), y:((i*53)%120)/100*((FX.clientHeight||innerHeight)||700), v:7+(i%4)*2.2, ph:i, amp:8+(i%3)*4, sw:3200+i*180}); }
-  const W=()=>FX.clientWidth||innerWidth, H=()=>FX.clientHeight||innerHeight;
-  function place(b,t){ b.e.style.transform=`translate3d(${b.x+Math.sin(t/b.sw+b.ph)*b.amp}px,${b.y}px,0) rotate(${Math.sin(t/1400+b.ph)*18}deg)`; }
-  let last=performance.now(), run=!RM && !document.hidden;
-  function tick(t){ const dt=Math.min(.05,(t-last)/1000); last=t;
-    if(FX.offsetParent!==null || FX===document.getElementById('fx')){ const h=H(), w=W();
-      for(const b of bs){ b.y+=b.v*dt; if(b.y>h+8){ b.y=-b.s; b.x=Math.random()*Math.max(1,w-b.s); } place(b,t); } }
-    if(run) requestAnimationFrame(tick); }
-  bs.forEach(b=>place(b,0));
-  if(run) requestAnimationFrame(tick);
-  document.addEventListener('visibilitychange',()=>{ const was=run; run=!RM&&!document.hidden; if(run&&!was){ last=performance.now(); requestAnimationFrame(tick);} });
-}
-if(NY) snowFall($('#fx'),15);
+if(NY && window.NyTheme) NyTheme.mount({ fx: $('#fx'), garland: document.querySelector('.garland'), reduced: RM, version: APP_V, date: new Date() });
 else { bubbles($('#fx'),10,false);
   document.querySelectorAll('.sheet').forEach(sh=>{ const f=document.createElement('div'); f.className='fx-local'; f.setAttribute('aria-hidden','true'); sh.prepend(f); bubbles(f,4,true); }); }
 
@@ -948,69 +930,7 @@ function nyCrumbsRun(){
   };
   crumbRAF = requestAnimationFrame(tick);
 }
-function mountGarland(){
-  const g = document.querySelector('.garland'); if(!g || g.querySelector('.bulb')) return;
-  const xs = [27.23,70.57,112,154.7,193.57,228.4,271.11,314,355.94,393.72,427.4,467.61,508,548.47,580.08];
-  const ys = [22.2,31.4,39.0,33.1,22.5,22.3,32.0,40.0,33.7,22.6,22.1,30.1,37.0,31.8,22.3];
-  const cols = ['#FFF3D4','#E8C88A','#F0A8C0','#C5DDD4','#F6D7A6'];
-  const glows = ['rgba(255,228,170,.85)','rgba(232,190,100,.7)','rgba(232,120,160,.65)','rgba(170,210,196,.7)','rgba(240,200,130,.75)'];
-  const durs = [3.2,2.6,3.8,2.9,4.1,2.5,3.5,2.8,3.9,2.7,3.3,4.4,2.4,3.6,3.1];
-  const delays = [0.1,1.7,0.8,2.4,1.2,2.9,0.4,1.9,3.1,0.6,2.2,1.4,2.7,0.15,1.05];
-  const segs = [[8,16,48,16,78,32,112,34],[112,34,150,36,176,16,210,16],[210,16,248,16,278,33,314,35],[314,35,352,37,376,16,410,16],[410,16,446,16,474,30,508,32],[508,32,546,34,568,16,592,16]];
-  const bez = (a,b,c,d,t)=>{ const u=1-t; return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d; };
-  const path = [];
-  for(const s of segs) for(let i=0;i<=14;i++) path.push([bez(s[0],s[2],s[4],s[6],i/14), bez(s[1],s[3],s[5],s[7],i/14)]);
-  const runner = document.createElement('i'); runner.className = 'runner'; g.appendChild(runner);
-  let runRaf = 0, runN = 0;
-  xs.forEach((x,i)=>{
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'bulb'; b.setAttribute('aria-label','Лампочка');
-    b.style.left = (x/600*100).toFixed(2)+'%';
-    b.style.setProperty('--cy', (ys[i]/52*100).toFixed(2));
-    b.style.setProperty('--c', cols[i%cols.length]);
-    b.style.setProperty('--glow', glows[i%glows.length]);
-    b.style.setProperty('--dur', durs[i]+'s');
-    b.style.setProperty('--delay', delays[i]+'s');
-    b.dataset.i = String(i);
-    b.innerHTML = '<i></i>';
-    b.addEventListener('click', ev=>{
-      ev.stopPropagation();
-      if(nyStill()) return;
-      b.classList.remove('hot'); void b.offsetWidth; b.classList.add('hot');
-      clearTimeout(b._hot); b._hot = setTimeout(()=>b.classList.remove('hot'), 520);
-      const bx = x, by = ys[i]-5;
-      let best = 0, bd = 1e9;
-      path.forEach((p,pi)=>{ const dx=p[0]-bx, dy=p[1]-by, d=dx*dx+dy*dy; if(d<bd){ bd=d; best=pi; } });
-      const dir = best < path.length*0.55 ? 1 : -1;
-      const end = dir>0 ? path.length-1 : 0;
-      const t0 = performance.now(), dur = 1080;
-      if(runRaf) cancelAnimationFrame(runRaf);
-      runner.classList.add('on');
-      g.dataset.run = String(++runN);
-      const box = g.getBoundingClientRect();
-      let lastBulb = -2;
-      const step = now=>{
-        if(document.hidden){ runner.classList.remove('on'); runRaf=0; return; }
-        const k = Math.min(1, (now-t0)/dur);
-        const e = 1-Math.pow(1-k, 3);
-        const idx = Math.round(best + (end-best)*e);
-        const p = path[Math.max(0, Math.min(path.length-1, idx))];
-        runner.style.transform = `translate3d(${(p[0]/600*box.width).toFixed(1)}px,${(p[1]/52*box.height).toFixed(1)}px,0)`;
-        const bi = Math.round(idx / ((path.length-1)/14));
-        if(bi!==lastBulb){
-          const prev = g.querySelector('.bulb.pass'); if(prev) prev.classList.remove('pass');
-          const el = g.querySelector('.bulb[data-i="'+bi+'"]'); if(el) el.classList.add('pass');
-          lastBulb = bi;
-        }
-        if(k<1) runRaf = requestAnimationFrame(step);
-        else { runner.classList.remove('on'); const prev=g.querySelector('.bulb.pass'); if(prev) prev.classList.remove('pass'); runRaf=0; }
-      };
-      runRaf = requestAnimationFrame(step);
-    });
-    g.appendChild(b);
-  });
-}
-if(NY){ mountGarland(); window.__app.ny.shed = 0; window.__app.ny.openedCrumbs = 0; }
+if(NY){ window.__app.ny.shed = 0; window.__app.ny.openedCrumbs = 0; }
 document.addEventListener('visibilitychange',()=>{
   document.documentElement.classList.toggle('asleep', document.hidden);
   if(document.hidden){ if(crumbRAF){ cancelAnimationFrame(crumbRAF); crumbRAF=0; } }

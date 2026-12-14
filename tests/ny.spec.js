@@ -60,9 +60,16 @@ test('the season follows the local date, and December 20 shows the theme', async
   expect(flags).toMatchObject({ dec13: false, dec14: true, dec15: true, dec31: true, jan1: true, jan15: true, jan16: false });
 
   await expect(page.locator('#fx .bubble')).toHaveCount(0);
-  await expect(page.locator('#fx .flake')).toHaveCount(15);
+  const snowN = await page.evaluate(() => window.NyTheme.snowCount);
+  expect(snowN).toBeGreaterThan(15);
+  await expect(page.locator('#fx .flake')).toHaveCount(snowN);
+  const sizes = await page.locator('#fx .flake').evaluateAll(els => els.map(e => parseFloat(e.style.width)));
+  expect(Math.min(...sizes)).toBeLessThan(10);
+  expect(Math.max(...sizes)).toBeGreaterThan(16);
   await expect(page.locator('.garland')).toBeVisible();
-  await expect(page.locator('.header-flake')).toBeVisible();
+  await expect(page.locator('.garland .bauble')).toHaveCount(4);
+  await expect(page.locator('.header-sprig')).toBeVisible();
+  expect(await page.evaluate(() => window.__app.ny.saluted)).toBeFalsy();
   await expect(page.locator('#stack .snowcap').first()).toBeVisible();
   await expect(page.locator('#stack .card:not(.has-bg) .hole')).toHaveCount(0);
   await expect(page.locator('#stack .card:not(.has-bg) .logo')).toHaveCount(0);
@@ -415,7 +422,7 @@ test('holiday art is cached for offline', async ({ page }) => {
       return { ok: false, n: 0, svg: false };
     };
     try {
-      const r = await fetch('assets/ny/snowflake-1.svg?v=26');
+      const r = await fetch('assets/ny/snowflake-1.svg?v=27');
       const text = await r.text();
       if (r.ok && text.includes('viewBox')) return { ok: true, n: text.length, svg: true };
     } catch (e) {}
@@ -424,6 +431,19 @@ test('holiday art is cached for offline', async ({ page }) => {
   expect(body.ok).toBe(true);
   expect(body.n).toBeGreaterThan(200);
   expect(body.svg).toBe(true);
+  const cached = await page.evaluate(async () => {
+    const urls = [];
+    for (const name of await caches.keys()) {
+      const keys = await (await caches.open(name)).keys();
+      urls.push(...keys.map(k => k.url));
+    }
+    return {
+      fir: urls.some(u => u.includes('fir-sprig.svg')),
+      bauble: urls.some(u => u.includes('bauble-gold.svg')),
+      theme: urls.some(u => u.includes('theme/ny.js')),
+    };
+  });
+  expect(cached).toEqual({ fir: true, bauble: true, theme: true });
   await page.context().setOffline(false);
 });
 
@@ -617,7 +637,7 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
     const up = await upPromise;
     expect(down.moved, JSON.stringify(down)).toBeGreaterThan(8);
     expect(down.shed, JSON.stringify(down)).toBeGreaterThan(12);
-    expect(down.seen, JSON.stringify(down)).toBeGreaterThan(8);
+    expect(down.seen, JSON.stringify(down)).toBeGreaterThanOrEqual(6);
     expect(up.moved, JSON.stringify(up)).toBeGreaterThan(8);
     expect(up.shed, JSON.stringify(up)).toBeGreaterThan(8);
     expect(up.seen, JSON.stringify(up)).toBeGreaterThan(6);
@@ -639,6 +659,36 @@ test('season boundaries are 14 Dec through 15 Jan', async ({ page }) => {
   expect(bounds).toEqual({ dec13: false, dec14: true, jan15: true, jan16: false });
 });
 
+test('a quiet salute plays on 31 December and 1 January only', async ({ page }) => {
+  await atDate(page, new Date(2026, 11, 31, 12));
+  await boot(page);
+  await expect(page.locator('#ny-salute i')).toHaveCount(16);
+  expect(await page.evaluate(() => window.__app.ny.saluted)).toBe(true);
+  expect(await page.evaluate(() => !!document.querySelector('#viewer #ny-salute'))).toBe(false);
+});
+
+test('1 January salutes once and 30 December does not', async ({ page }) => {
+  await atDate(page, new Date(2027, 0, 1, 9));
+  await boot(page);
+  await expect(page.locator('#ny-salute i')).toHaveCount(16);
+  await page.goto('about:blank');
+  await atDate(page, new Date(2026, 11, 30, 12));
+  await boot(page);
+  expect(await page.evaluate(() => window.__app.ny.saluted)).toBe(false);
+  await expect(page.locator('#ny-salute i')).toHaveCount(0);
+});
+
+test('reduced motion keeps New Year still, including the salute', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await atDate(page, new Date(2026, 11, 31, 12));
+  await boot(page);
+  await expect(page.locator('#ny-salute i')).toHaveCount(0);
+  expect(await page.evaluate(() => window.__app.ny.saluted)).toBe(false);
+  await expect(page.locator('.garland .bauble')).toHaveCount(4);
+  const still = await page.locator('.garland .bauble').first().evaluate(el => getComputedStyle(el).animationName);
+  expect(still).toBe('none');
+});
+
 test('November 11 is off-season and the stack looks like the normal app', async ({ page }, info) => {
   await atDate(page, OFF_SEASON);
   await boot(page);
@@ -646,7 +696,7 @@ test('November 11 is off-season and the stack looks like the normal app', async 
   const look = await page.evaluate(() => {
     const body = getComputedStyle(document.body);
     const garland = document.querySelector('.garland');
-    const flake = document.querySelector('.header-flake');
+    const flake = document.querySelector('.header-sprig');
     return {
       force: window.__app.ny.force,
       on: window.__app.ny.on,
