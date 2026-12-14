@@ -46,6 +46,7 @@ test('the season follows the local date, and December 20 shows the theme', async
     force: window.__app.ny.force,
     on: window.__app.ny.on,
     cls: document.documentElement.classList.contains('ny'),
+    dec13: window.__app.ny.inSeason(new Date(2026, 11, 13)),
     dec14: window.__app.ny.inSeason(new Date(2026, 11, 14)),
     dec15: window.__app.ny.inSeason(new Date(2026, 11, 15)),
     dec31: window.__app.ny.inSeason(new Date(2026, 11, 31)),
@@ -56,7 +57,7 @@ test('the season follows the local date, and December 20 shows the theme', async
   expect(flags.force).toBe(false);
   expect(flags.on).toBe(true);
   expect(flags.cls).toBe(true);
-  expect(flags).toMatchObject({ dec14: false, dec15: true, dec31: true, jan1: true, jan15: true, jan16: false });
+  expect(flags).toMatchObject({ dec13: false, dec14: true, dec15: true, dec31: true, jan1: true, jan15: true, jan16: false });
 
   await expect(page.locator('#fx .bubble')).toHaveCount(0);
   await expect(page.locator('#fx .flake')).toHaveCount(15);
@@ -414,7 +415,7 @@ test('holiday art is cached for offline', async ({ page }) => {
       return { ok: false, n: 0, svg: false };
     };
     try {
-      const r = await fetch('assets/ny/snowflake-1.svg?v=25');
+      const r = await fetch('assets/ny/snowflake-1.svg?v=26');
       const text = await r.text();
       if (r.ok && text.includes('viewBox')) return { ok: true, n: text.length, svg: true };
     } catch (e) {}
@@ -627,17 +628,15 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
   }
 });
 
-test('season boundaries are 15 Dec through 15 Jan', async ({ page }) => {
+test('season boundaries are 14 Dec through 15 Jan', async ({ page }) => {
   await boot(page);
   const bounds = await page.evaluate(() => ({
+    dec13: window.__app.ny.inSeason(new Date(2026, 11, 13)),
     dec14: window.__app.ny.inSeason(new Date(2026, 11, 14)),
-    dec15: window.__app.ny.inSeason(new Date(2026, 11, 15)),
-    dec31: window.__app.ny.inSeason(new Date(2026, 11, 31)),
-    jan1: window.__app.ny.inSeason(new Date(2027, 0, 1)),
     jan15: window.__app.ny.inSeason(new Date(2027, 0, 15)),
     jan16: window.__app.ny.inSeason(new Date(2027, 0, 16)),
   }));
-  expect(bounds).toEqual({ dec14: false, dec15: true, dec31: true, jan1: true, jan15: true, jan16: false });
+  expect(bounds).toEqual({ dec13: false, dec14: true, jan15: true, jan16: false });
 });
 
 test('November 11 is off-season and the stack looks like the normal app', async ({ page }, info) => {
