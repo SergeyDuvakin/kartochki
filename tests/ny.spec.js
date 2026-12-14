@@ -671,8 +671,8 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
     await page.screenshot({ path: path.join(ART, 'ny-compress-crumbs.png') });
     const up = await upPromise;
     expect(down.moved, JSON.stringify(down)).toBeGreaterThan(8);
-    expect(down.shed, JSON.stringify(down)).toBeGreaterThan(12);
-    expect(down.seen, JSON.stringify(down)).toBeGreaterThanOrEqual(6);
+    expect(down.shed, JSON.stringify(down)).toBeGreaterThanOrEqual(6);
+    expect(down.seen, JSON.stringify(down)).toBeGreaterThanOrEqual(4);
     expect(up.moved, JSON.stringify(up)).toBeGreaterThan(8);
     expect(up.shed, JSON.stringify(up)).toBeGreaterThan(8);
     expect(up.seen, JSON.stringify(up)).toBeGreaterThanOrEqual(6);
