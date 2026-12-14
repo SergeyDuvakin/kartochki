@@ -29,16 +29,16 @@
       e.alt = '';
       e.draggable = false;
       e.src = 'assets/ny/' + names[i % names.length] + '.svg?v=' + V;
-      const s = tier === 'near' ? 18 + (i % 3) * 2 : tier === 'mid' ? 11 + (i % 3) : 6 + (i % 3);
+      const s = tier === 'near' ? 26 + (i % 3) * 3 : tier === 'mid' ? 15 + (i % 3) : 9 + (i % 2);
       e.style.width = e.style.height = s + 'px';
       fx.appendChild(e);
       const w = Math.max(fx.clientWidth, innerWidth) || 360;
       const h = (fx.clientHeight || innerHeight) || 700;
       list.push({
         e, s, tier,
-        x: ((i * 97) % 100) / 100 * w,
-        y: ((i * 53) % 120) / 100 * h,
-        v: tier === 'near' ? 6 + (i % 3) : tier === 'mid' ? 11 + (i % 3) : 16 + (i % 4),
+        x: ((i * 67) % 100) / 100 * Math.max(1, w - s),
+        y: ((i + 0.35) / n) * h,
+        v: tier === 'near' ? 16 + (i % 3) * 2 : tier === 'mid' ? 26 + (i % 3) * 2 : 38 + (i % 4) * 2,
         ph: i, amp: tier === 'near' ? 10 : 6, sw: tier === 'near' ? 4200 : 2800,
       });
     }

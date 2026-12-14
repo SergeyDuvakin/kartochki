@@ -46,12 +46,12 @@ const files = {
   </defs>
   <rect width="400" height="800" fill="url(#bg-base)"/>
   <rect width="400" height="800" fill="url(#bg-glow)"/>`, 'viewBox="0 0 400 800" width="400" height="800" preserveAspectRatio="xMidYMid slice" aria-label="Праздничный фон"'),
-  'assets/ny/fir-sprig.svg': svg(`  <path d="M18 30 V8" stroke="${P.twig}" stroke-width="1.4" stroke-linecap="round"/>
-  <path d="M18 12 L8 20 H14 L6 28 H30 L22 20 H28 Z" fill="${P.fir}"/>
-  <path d="M18 16 L12 22 H24 Z" fill="${P.firDark}"/>
-  <rect x="33" y="9" width="4" height="2.4" rx="0.5" fill="${P.goldDeep}"/>
-  <circle cx="35" cy="16" r="4.6" fill="${P.gold}"/>
-  <circle cx="33.6" cy="14.4" r="1.3" fill="${P.cream}"/>`, 'viewBox="0 0 44 36" width="44" height="36" aria-hidden="true"'),
+  'assets/ny/fir-sprig.svg': svg(`  <path d="M13 33 V3" stroke="${P.twig}" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M13 5 L5 14 H9 L3 23 H9 L6 33 H20 L17 23 H23 L17 14 H21 Z" fill="${P.fir}"/>
+  <path d="M13 11 L8 17 H18 Z" fill="${P.firDark}"/>
+  <rect x="20.4" y="6.4" width="3.6" height="2.2" rx="0.5" fill="${P.goldDeep}"/>
+  <circle cx="22.2" cy="13.2" r="4.3" fill="${P.gold}"/>
+  <circle cx="20.8" cy="11.6" r="1.2" fill="${P.cream}"/>`, 'viewBox="0 0 28 36" width="28" height="36" aria-hidden="true"'),
   'assets/ny/bauble-gold.svg': bauble(P.gold),
   'assets/ny/bauble-red.svg': bauble(P.red),
   'assets/ny/bauble-deep.svg': bauble(P.redDeep),

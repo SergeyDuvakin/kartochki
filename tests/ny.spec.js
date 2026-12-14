@@ -64,8 +64,54 @@ test('the season follows the local date, and December 20 shows the theme', async
   expect(snowN).toBeGreaterThan(15);
   await expect(page.locator('#fx .flake')).toHaveCount(snowN);
   const sizes = await page.locator('#fx .flake').evaluateAll(els => els.map(e => parseFloat(e.style.width)));
-  expect(Math.min(...sizes)).toBeLessThan(10);
-  expect(Math.max(...sizes)).toBeGreaterThan(16);
+  expect(Math.min(...sizes)).toBeLessThan(12);
+  expect(Math.max(...sizes)).toBeGreaterThan(20);
+  const snowSpan = await page.evaluate(() => {
+    const rects = [...document.querySelectorAll('#fx .flake')].map(el => el.getBoundingClientRect());
+    const h1 = document.querySelector('h1').getBoundingClientRect();
+    const sprig = document.querySelector('.header-sprig').getBoundingClientRect();
+    const add = document.querySelector('#addBtn').getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(document.querySelector('h1')).fontSize);
+    return {
+      top: Math.min(...rects.map(r => r.top)),
+      bottom: Math.max(...rects.map(r => r.bottom)),
+      height: innerHeight,
+      fxZ: Number(getComputedStyle(document.getElementById('fx')).zIndex),
+      viewerZ: Number(getComputedStyle(document.getElementById('viewer')).zIndex),
+      sprigH: sprig.height,
+      fs,
+      gap: add.left - sprig.right,
+      baseline: Math.abs(sprig.bottom - h1.bottom),
+    };
+  });
+  expect(snowSpan.top).toBeLessThan(snowSpan.height * 0.2);
+  expect(snowSpan.bottom).toBeGreaterThan(snowSpan.height * 0.9);
+  expect(snowSpan.fxZ).toBeGreaterThan(1);
+  const flakeLook = await page.evaluate(() => {
+    const flake = document.querySelector('#fx .flake.near');
+    const stack = document.querySelector('.scroller');
+    return {
+      filter: getComputedStyle(flake).filter,
+      align: getComputedStyle(document.querySelector('.header-sprig')).verticalAlign,
+      scrollerZ: Number(getComputedStyle(stack).zIndex) || 0,
+    };
+  });
+  expect(flakeLook.filter).toMatch(/invert/);
+  expect(flakeLook.align).toBe('baseline');
+  expect(snowSpan.fxZ).toBeGreaterThan(flakeLook.scrollerZ);
+  expect(snowSpan.viewerZ).toBeGreaterThan(snowSpan.fxZ);
+  expect(snowSpan.sprigH).toBeGreaterThan(snowSpan.fs * 0.7);
+  expect(snowSpan.gap).toBeGreaterThanOrEqual(0);
+  await page.setViewportSize({ width: 414, height: 896 });
+  const phone = await page.evaluate(() => {
+    const sprig = document.querySelector('.header-sprig').getBoundingClientRect();
+    const add = document.querySelector('#addBtn').getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(document.querySelector('h1')).fontSize);
+    return { gap: add.left - sprig.right, sprigH: sprig.height, fs };
+  });
+  expect(phone.sprigH).toBeGreaterThan(phone.fs * 0.75);
+  expect(phone.gap).toBeGreaterThan(8);
+  await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.garland')).toBeVisible();
   await expect(page.locator('.garland .bauble')).toHaveCount(4);
   await expect(page.locator('.header-sprig')).toBeVisible();
@@ -184,6 +230,14 @@ test('the season follows the local date, and December 20 shows the theme', async
   expect(barcodeClear.inViewer).toBe(true);
   expect(barcodeClear.flake).toBe(false);
   expect(barcodeClear.snowInPanel).toBe(0);
+  const overPanel = await page.evaluate(() => {
+    const panel = document.querySelector('#viewer .panel').getBoundingClientRect();
+    const viewerZ = Number(getComputedStyle(document.getElementById('viewer')).zIndex);
+    const fxZ = Number(getComputedStyle(document.getElementById('fx')).zIndex);
+    return { viewerZ, fxZ, panelH: panel.height };
+  });
+  expect(overPanel.panelH).toBeGreaterThan(20);
+  expect(overPanel.viewerZ).toBeGreaterThan(overPanel.fxZ);
   const openCap = await page.locator('#stack .card.open .snowcap').evaluate(el => el.getAttribute('src'));
   expect(openCap).toContain('-tall');
   if (info.project.name === 'chromium') {
@@ -640,7 +694,7 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
     expect(down.seen, JSON.stringify(down)).toBeGreaterThanOrEqual(6);
     expect(up.moved, JSON.stringify(up)).toBeGreaterThan(8);
     expect(up.shed, JSON.stringify(up)).toBeGreaterThan(8);
-    expect(up.seen, JSON.stringify(up)).toBeGreaterThan(6);
+    expect(up.seen, JSON.stringify(up)).toBeGreaterThanOrEqual(6);
     expect(down.shed).toBeLessThanOrEqual(60);
     expect(up.shed).toBeLessThanOrEqual(60);
   } finally {

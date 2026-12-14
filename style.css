@@ -275,10 +275,10 @@ body.loading .skeleton{display:block}
 .header-sprig,.header-flake,.title-snow,.garland,#ny-salute{display:none}
 html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=27") center/cover no-repeat}
 html.ny h1{position:relative;white-space:nowrap}
-html.ny .header-sprig{display:inline-block;width:28px;height:23px;margin-left:6px;vertical-align:-4px}
+html.ny .header-sprig{display:inline-block;height:0.9em;width:auto;margin-left:4px;vertical-align:baseline}
 @media (max-width:370px){
   html.ny h1{font-size:28px}
-  html.ny .header-sprig{width:22px;height:18px;margin-left:4px}
+  html.ny .header-sprig{height:0.78em;margin-left:3px}
 }
 html.ny .garland{display:block;position:relative;width:calc(100% + 12px);margin:-2px 0 8px -6px;aspect-ratio:600/52;pointer-events:none;overflow:visible}
 html.ny .garland::after{content:"";position:absolute;left:6%;right:6%;top:62%;height:36px;pointer-events:none;z-index:0;
@@ -337,10 +337,12 @@ html.ny .snowcap{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ra
   transform:translateY(-56%);filter:drop-shadow(0 1px 1px rgba(116,98,130,.28))}
 html.ny .card .nm,html.ny .card .brand,html.ny .hole,html.ny .fmt,html.ny .tail{z-index:6}
 html.ny .card img.tw{background:none;filter:none;object-fit:contain}
-html.ny .flake{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;filter:none}
-html.ny .flake.far{opacity:.4}
-html.ny .flake.mid{opacity:.72}
-html.ny .flake.near{opacity:.96;filter:drop-shadow(0 .5px .6px rgba(108,92,124,.28))}
+html.ny #fx{z-index:20}
+html.ny .flake{position:absolute;left:0;top:0;pointer-events:none;opacity:1;will-change:transform;
+  filter:brightness(0) invert(1) drop-shadow(0 .6px 1px rgba(74,52,86,.42))}
+html.ny .flake.far{opacity:.88}
+html.ny .flake.mid{opacity:.96}
+html.ny .flake.near{opacity:1}
 @media (prefers-reduced-motion:reduce){
   html.ny .garland .g-dim{animation:none;opacity:.35}
   html.ny .garland .bulb i{animation:none;opacity:.95;filter:none}
