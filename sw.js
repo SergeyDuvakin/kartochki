@@ -3,7 +3,7 @@ const VERSION = 27;
 const CACHE = 'kartochki-v' + VERSION;
 const SHELL = ['./', 'index.html', 'style.css?v=27', 'app.js?v=27', 'theme/palette.js?v=27', 'theme/ny.js?v=27', 'seed.js?v=27', 'version.json', 'manifest.webmanifest',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'vendor/telegram-web-app.js?v=27', 'vendor/bwip-js-4.11.4.min.js',
-  'assets/ny/background.svg?v=27', 'assets/ny/header-snowflake.svg?v=27', 'assets/ny/fir-sprig.svg?v=27',
+  'assets/ny/background.svg?v=27', 'assets/ny/header-snowflake.svg?v=27',
   'assets/ny/bauble-gold.svg?v=27', 'assets/ny/bauble-red.svg?v=27', 'assets/ny/bauble-deep.svg?v=27',
   'assets/ny/garland-bright.svg?v=27', 'assets/ny/garland-dim.svg?v=27', 'assets/ny/garland-wire.svg?v=27',
   'assets/ny/snowflake-1.svg?v=27', 'assets/ny/snowflake-2.svg?v=27', 'assets/ny/snowflake-3.svg?v=27', 'assets/ny/snowflake-4.svg?v=27',

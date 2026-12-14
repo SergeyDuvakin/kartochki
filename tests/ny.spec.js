@@ -68,53 +68,29 @@ test('the season follows the local date, and December 20 shows the theme', async
   expect(Math.max(...sizes)).toBeGreaterThan(20);
   const snowSpan = await page.evaluate(() => {
     const rects = [...document.querySelectorAll('#fx .flake')].map(el => el.getBoundingClientRect());
-    const h1 = document.querySelector('h1').getBoundingClientRect();
-    const sprig = document.querySelector('.header-sprig').getBoundingClientRect();
-    const add = document.querySelector('#addBtn').getBoundingClientRect();
-    const fs = parseFloat(getComputedStyle(document.querySelector('h1')).fontSize);
     return {
       top: Math.min(...rects.map(r => r.top)),
       bottom: Math.max(...rects.map(r => r.bottom)),
       height: innerHeight,
       fxZ: Number(getComputedStyle(document.getElementById('fx')).zIndex),
       viewerZ: Number(getComputedStyle(document.getElementById('viewer')).zIndex),
-      sprigH: sprig.height,
-      fs,
-      gap: add.left - sprig.right,
-      baseline: Math.abs(sprig.bottom - h1.bottom),
+      title: document.querySelector('h1').textContent.trim(),
+      mark: document.querySelector('.header-sprig, .header-flake'),
+      filter: getComputedStyle(document.querySelector('#fx .flake.near')).filter,
+      scrollerZ: Number(getComputedStyle(document.querySelector('.scroller')).zIndex) || 0,
     };
   });
   expect(snowSpan.top).toBeLessThan(snowSpan.height * 0.2);
   expect(snowSpan.bottom).toBeGreaterThan(snowSpan.height * 0.9);
   expect(snowSpan.fxZ).toBeGreaterThan(1);
-  const flakeLook = await page.evaluate(() => {
-    const flake = document.querySelector('#fx .flake.near');
-    const stack = document.querySelector('.scroller');
-    return {
-      filter: getComputedStyle(flake).filter,
-      align: getComputedStyle(document.querySelector('.header-sprig')).verticalAlign,
-      scrollerZ: Number(getComputedStyle(stack).zIndex) || 0,
-    };
-  });
-  expect(flakeLook.filter).toMatch(/invert/);
-  expect(flakeLook.align).toBe('baseline');
-  expect(snowSpan.fxZ).toBeGreaterThan(flakeLook.scrollerZ);
+  expect(snowSpan.filter).toMatch(/invert/);
+  expect(snowSpan.fxZ).toBeGreaterThan(snowSpan.scrollerZ);
   expect(snowSpan.viewerZ).toBeGreaterThan(snowSpan.fxZ);
-  expect(snowSpan.sprigH).toBeGreaterThan(snowSpan.fs * 0.7);
-  expect(snowSpan.gap).toBeGreaterThanOrEqual(0);
-  await page.setViewportSize({ width: 414, height: 896 });
-  const phone = await page.evaluate(() => {
-    const sprig = document.querySelector('.header-sprig').getBoundingClientRect();
-    const add = document.querySelector('#addBtn').getBoundingClientRect();
-    const fs = parseFloat(getComputedStyle(document.querySelector('h1')).fontSize);
-    return { gap: add.left - sprig.right, sprigH: sprig.height, fs };
-  });
-  expect(phone.sprigH).toBeGreaterThan(phone.fs * 0.75);
-  expect(phone.gap).toBeGreaterThan(0);
-  await page.setViewportSize({ width: 390, height: 844 });
+  expect(snowSpan.title).toBe('Карточки');
+  expect(snowSpan.mark).toBeNull();
   await expect(page.locator('.garland')).toBeVisible();
   await expect(page.locator('.garland .bauble')).toHaveCount(4);
-  await expect(page.locator('.header-sprig')).toBeVisible();
+  await expect(page.locator('.header-sprig')).toHaveCount(0);
   expect(await page.evaluate(() => window.__app.ny.saluted)).toBeFalsy();
   await expect(page.locator('#stack .snowcap').first()).toBeVisible();
   await expect(page.locator('#stack .card:not(.has-bg) .hole')).toHaveCount(0);
@@ -502,7 +478,7 @@ test('holiday art is cached for offline', async ({ page }) => {
       theme: urls.some(u => u.includes('theme/ny.js')),
     };
   });
-  expect(cached).toEqual({ fir: true, bauble: true, theme: true });
+  expect(cached).toEqual({ fir: false, bauble: true, theme: true });
   await page.context().setOffline(false);
 });
 
@@ -755,7 +731,7 @@ test('November 11 is off-season and the stack looks like the normal app', async 
   const look = await page.evaluate(() => {
     const body = getComputedStyle(document.body);
     const garland = document.querySelector('.garland');
-    const flake = document.querySelector('.header-sprig');
+    const flake = document.querySelector('.header-sprig, .header-flake');
     return {
       force: window.__app.ny.force,
       on: window.__app.ny.on,
@@ -776,7 +752,7 @@ test('November 11 is off-season and the stack looks like the normal app', async 
   expect(look.bubbles).toBeGreaterThan(0);
   expect(look.caps).toBe(0);
   expect(look.garland).toBe('none');
-  expect(look.headerFlake).toBe('none');
+  expect(look.headerFlake).toBe('missing');
   expect(look.bgImage).not.toContain('background.svg');
   expect(look.bg).toBe('rgb(244, 241, 244)');
   if (info.project.name === 'chromium') {
