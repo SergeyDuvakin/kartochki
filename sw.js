@@ -1,15 +1,15 @@
 // Карточки — offline cache. Bump VERSION with every release (matches version.json).
-const VERSION = 28;
+const VERSION = 29;
 const CACHE = 'kartochki-v' + VERSION;
-const SHELL = ['./', 'index.html', 'style.css?v=28', 'app.js?v=28', 'theme/palette.js?v=28', 'theme/ny.js?v=28', 'seed.js?v=28', 'version.json', 'manifest.webmanifest',
-  'icon-180.png', 'icon-192.png', 'icon-512.png', 'vendor/telegram-web-app.js?v=28', 'vendor/bwip-js-4.11.4.min.js',
-  'assets/ny/background.svg?v=28', 'assets/ny/header-snowflake.svg?v=28',
-  'assets/ny/bauble-gold.svg?v=28', 'assets/ny/bauble-red.svg?v=28', 'assets/ny/bauble-deep.svg?v=28',
-  'assets/ny/garland-bright.svg?v=28', 'assets/ny/garland-dim.svg?v=28', 'assets/ny/garland-wire.svg?v=28',
-  'assets/ny/snowflake-1.svg?v=28', 'assets/ny/snowflake-2.svg?v=28', 'assets/ny/snowflake-3.svg?v=28', 'assets/ny/snowflake-4.svg?v=28',
-  'assets/ny/flake-dot.svg?v=28', 'assets/ny/snow-cap-a.svg?v=28', 'assets/ny/snow-cap-b.svg?v=28', 'assets/ny/snow-cap-c.svg?v=28', 'assets/ny/snow-cap-d.svg?v=28',
-  'assets/ny/snow-cap-a-tall.svg?v=28', 'assets/ny/snow-cap-b-tall.svg?v=28', 'assets/ny/snow-cap-c-tall.svg?v=28', 'assets/ny/snow-cap-d-tall.svg?v=28',
-  'assets/ny/sparkle-white.svg?v=28', 'assets/ny/sparkle-gold.svg?v=28'];
+const SHELL = ['./', 'index.html', 'style.css?v=29', 'app.js?v=29', 'theme/palette.js?v=29', 'theme/ny.js?v=29', 'seed.js?v=29', 'version.json', 'manifest.webmanifest',
+  'icon-180.png', 'icon-192.png', 'icon-512.png', 'vendor/telegram-web-app.js?v=29', 'vendor/bwip-js-4.11.4.min.js',
+  'assets/ny/background.svg?v=29', 'assets/ny/header-snowflake.svg?v=29',
+  'assets/ny/bauble-gold.svg?v=29', 'assets/ny/bauble-red.svg?v=29', 'assets/ny/bauble-deep.svg?v=29',
+  'assets/ny/garland-bright.svg?v=29', 'assets/ny/garland-dim.svg?v=29', 'assets/ny/garland-wire.svg?v=29',
+  'assets/ny/snowflake-1.svg?v=29', 'assets/ny/snowflake-2.svg?v=29', 'assets/ny/snowflake-3.svg?v=29', 'assets/ny/snowflake-4.svg?v=29',
+  'assets/ny/flake-dot.svg?v=29', 'assets/ny/snow-cap-a.svg?v=29', 'assets/ny/snow-cap-b.svg?v=29', 'assets/ny/snow-cap-c.svg?v=29', 'assets/ny/snow-cap-d.svg?v=29',
+  'assets/ny/snow-cap-a-tall.svg?v=29', 'assets/ny/snow-cap-b-tall.svg?v=29', 'assets/ny/snow-cap-c-tall.svg?v=29', 'assets/ny/snow-cap-d-tall.svg?v=29',
+  'assets/ny/sparkle-white.svg?v=29', 'assets/ny/sparkle-gold.svg?v=29'];
 const LAZY = ['vendor/zxing-wasm-2.2.4-full.js', 'vendor/zxing_full.wasm']; // scanner: cached in background, not required to install
 
 self.addEventListener('install', e => {

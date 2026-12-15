@@ -1,11 +1,12 @@
 'use strict';
-const APP_V = 28;
+const APP_V = 29;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 function nyInSeason(date){ const m=date.getMonth(), d=date.getDate(); return (m===11 && d>=14) || (m===0 && d<=15); }
 function nyOn(date){ return NY_FORCE || nyInSeason(date || new Date()); }
 const NY = nyOn();
-if(NY) document.documentElement.classList.add('ny');
+/* index.html already set the class before first paint from the same date window; this keeps NY_FORCE and the two in agreement. */
+document.documentElement.classList.toggle('ny', NY);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && nyOn() !== NY) location.reload();
 });
@@ -113,16 +114,16 @@ function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=28" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=29" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=28">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=29">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=28`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=29`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');

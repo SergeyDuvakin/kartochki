@@ -93,6 +93,7 @@ if (!checkOnly) {
   for (const [rel, text] of Object.entries(files)) writeFileSync(join(root, rel), text);
   writeFileSync(join(root, 'theme/palette.js'), paletteJs);
 }
+for (const n of ['snowflake-1', 'snowflake-2', 'snowflake-3', 'snowflake-4', 'flake-dot']) check(readFileSync(join(root, 'assets/ny/' + n + '.svg'), 'utf8'), n + '.svg');
 for (const rel of Object.keys(files)) check(readFileSync(join(root, rel), 'utf8'), rel);
 check(readFileSync(join(root, 'theme/palette.js'), 'utf8'), 'theme/palette.js');
 if (process.exitCode) process.exit(process.exitCode);

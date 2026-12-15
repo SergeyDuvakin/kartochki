@@ -83,7 +83,7 @@ test('the season follows the local date, and December 20 shows the theme', async
   expect(snowSpan.top).toBeLessThan(snowSpan.height * 0.2);
   expect(snowSpan.bottom).toBeGreaterThan(snowSpan.height * 0.9);
   expect(snowSpan.fxZ).toBeGreaterThan(1);
-  expect(snowSpan.filter).toMatch(/invert/);
+  expect(snowSpan.filter).toBe('none');
   expect(snowSpan.fxZ).toBeGreaterThan(snowSpan.scrollerZ);
   expect(snowSpan.viewerZ).toBeGreaterThan(snowSpan.fxZ);
   expect(snowSpan.title).toBe('Карточки');
