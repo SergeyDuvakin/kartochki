@@ -280,7 +280,7 @@ body.loading .skeleton{display:block}
 
 /* «Праздник»: Dec 14–Jan 15, or NY_FORCE. Assets live in assets/ny/. */
 .header-sprig,.header-flake,.title-snow,.garland,#ny-salute{display:none}
-html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=28") center/cover no-repeat}
+html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=29") center/cover no-repeat}
 html.ny .garland{display:block;position:relative;width:calc(100% + 12px);margin:-2px 0 8px -6px;aspect-ratio:600/52;pointer-events:none;overflow:visible}
 html.ny .garland::after{content:"";position:absolute;left:6%;right:6%;top:62%;height:36px;pointer-events:none;z-index:0;
   background:radial-gradient(ellipse at 50% 0%, rgba(248,215,176,.55), rgba(224,122,120,.16) 46%, transparent 72%)}
@@ -327,7 +327,7 @@ html.ny #searchBtn::after{content:"";position:absolute;inset:0;border-radius:22p
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);mask-composite:exclude}
 html.ny .charm{position:absolute;z-index:4;right:10px;top:26px;width:13px;height:13px;pointer-events:none;
-  background:url("assets/ny/header-snowflake.svg?v=28") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
+  background:url("assets/ny/header-snowflake.svg?v=29") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
 html.ny .charm::before{content:"";position:absolute;left:50%;top:-6px;width:5px;height:5px;margin-left:-3.5px;border:1px solid rgba(120,142,160,.55);border-radius:50%}
 #crumbs{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden;transform:translateZ(0)}
 html.ny .crumb{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;
@@ -339,8 +339,8 @@ html.ny .snowcap{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ra
 html.ny .card .nm,html.ny .card .brand,html.ny .hole,html.ny .fmt,html.ny .tail{z-index:6}
 html.ny .card img.tw{background:none;filter:none;object-fit:contain}
 html.ny #fx{z-index:20}
-html.ny .flake{position:absolute;left:0;top:0;pointer-events:none;opacity:1;will-change:transform;
-  filter:brightness(0) invert(1) drop-shadow(0 .6px 1px rgba(74,52,86,.42))}
+/* Flakes are white in their own SVG art. No CSS filter on purpose: iOS Safari dropped part of the filter chain and drew some of them black. */
+html.ny .flake{position:absolute;left:0;top:0;pointer-events:none;opacity:1;will-change:transform}
 html.ny .flake.far{opacity:.88}
 html.ny .flake.mid{opacity:.96}
 html.ny .flake.near{opacity:1}
