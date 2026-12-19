@@ -48,15 +48,16 @@
       <div id="numRow" class="numrow"><button id="copyBtn" class="copy" type="button" aria-label="Копировать номер"><span id="vNum"></span><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button></div>
     </div>
   </div>
-  <p class="hint">Смахните вниз или коснитесь стопки, чтобы закрыть</p><div class="actions">
+  <p class="hint" id="vHint">Смахните вниз или коснитесь стопки, чтобы закрыть</p><div class="actions">
     <button id="editBtn" class="text">Изменить</button>
     <button id="delBtn" class="text danger">Удалить</button>
+    <button id="closeOpenBtn" class="text" type="button">Закрыть</button>
   </div>
 </section>
 <div id="scroller" class="scroller"><div class="inner">
 <header class="top">
   <div class="titlebar">
-    <h1><img class="mark mark-iron" alt="" src="assets/anton/helmet.svg?v=32"><img class="mark mark-codex" alt="" src="assets/anton/swords.svg?v=32"><img class="mark mark-forge" alt="" src="assets/anton/royal-shield.svg?v=32">Карточки</h1>
+    <h1><i class="mark mark-iron" aria-hidden="true"></i><i class="mark mark-codex" aria-hidden="true"></i><i class="mark mark-forge" aria-hidden="true"></i>Карточки</h1>
     <div class="tools">
       <button id="addBtn" class="pill one" aria-label="Добавить карту"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <div class="pill two">
@@ -66,10 +67,10 @@
     </div>
   </div>
   <div class="anton-decor" aria-hidden="true">
-    <span class="torch torch-l"><img class="f1" alt="" src="assets/anton/torch-a.svg?v=32"><img class="f2" alt="" src="assets/anton/torch-b.svg?v=32"></span>
-    <span class="torch torch-r"><img class="f1" alt="" src="assets/anton/torch-a.svg?v=32"><img class="f2" alt="" src="assets/anton/torch-b.svg?v=32"></span>
-    <img class="sign-banner" alt="" src="assets/anton/banner.svg?v=32">
-    <img class="pennants" alt="" src="assets/anton/pennants.svg?v=32">
+    <span class="torch torch-l"></span>
+    <span class="torch torch-r"></span>
+    <i class="sign-banner"></i>
+    <i class="pennants"></i>
   </div>
   <div class="battlements" aria-hidden="true"></div>
   <div class="garland"><img class="g-bright" alt="" src="assets/ny/garland-wire.svg?v=32"><img class="g-dim" alt="" src="assets/ny/garland-wire.svg?v=32"></div>

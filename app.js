@@ -214,15 +214,28 @@ function scheduleHydrate(){ if(hydrateP) return;
     hydrateP=null; if(changed) render();
   })();
 }
+function refreshOpenLift(){
+  const sc=$('#scroller'), st=$('#stack'); if(!sc||!st) return;
+  const want=parseFloat(getComputedStyle(sc).paddingTop)+4;
+  const liftNow=parseFloat(st.style.getPropertyValue('--lift'))||0;
+  const layoutTop=st.getBoundingClientRect().top-liftNow;
+  st.style.setProperty('--lift', Math.round(want-layoutTop)+'px');
+}
+function resetCardChrome(el){ if(!el) return; el.style.opacity=1; el.style.visibility=''; el.style.pointerEvents=''; }
 function layout(){ const H=cardH(), st=$('#stack'); document.documentElement.style.setProperty('--ch',H+'px');
   if(cur){ // open: chosen card to top, others slide down to bottom
-    const iy = list.findIndex(c=>c.id===cur.id); const bottom = innerHeight - (parseFloat(getComputedStyle($('#scroller')).paddingTop)+4) - 30;
+    refreshOpenLift();
+    const land=isLandscapeView();
+    const iy = list.findIndex(c=>c.id===cur.id);
+    const stTop=st.getBoundingClientRect().top;
+    const peekTop=innerHeight-128;
     list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
-      el.style.opacity = 1;
-      el.style.transform = c.id===cur.id ? 'translate3d(0,0,0)' : `translate3d(0,${bottom + (i<iy?i:i-1)*10}px,0) scale(.94)`; });
+      if(c.id===cur.id){ resetCardChrome(el); el.style.transform='translate3d(0,0,0)'; }
+      else if(land){ el.style.opacity=0; el.style.visibility='hidden'; el.style.pointerEvents='none'; el.style.transform=`translate3d(0,${innerHeight+80}px,0)`; }
+      else { resetCardChrome(el); const y=Math.round(peekTop-stTop+(i<iy?i:i-1)*10); el.style.transform=`translate3d(0,${y}px,0) scale(.94)`; } });
     st.style.height=H+'px'; seatOpen(); return; }
   document.body.classList.remove('land-open');
-  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.opacity=1; el.style.width=el.style.height=''; if(el.classList.contains('dragging')) return;
+  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; resetCardChrome(el); el.style.width=el.style.height=''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
     el.style.transform=`translate3d(0,${i*STRIP + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0)}px,0)`; });
   st.style.height = list.length ? ((list.length-1)*STRIP+H)+'px' : '0';
@@ -298,6 +311,15 @@ $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.
 const CODE_QUIET={qrcode:8,datamatrix:2,azteccode:2,ean13:11,ean8:7,upca:9,code128:10,code39:10,interleaved2of5:10,rationalizedCodabar:10,pdf417:2};
 const CODE_MATRIX={qrcode:1,datamatrix:1,azteccode:1};
 function bcidOf(format){ return (FORMATS.find(f=>f[0]===format)||[0,'code128'])[1]; }
+function landMatrixCap(){
+  const card=document.querySelector('#stack .card.open');
+  const panel=document.querySelector('#viewer .panel');
+  const num=document.querySelector('#numRow');
+  const cardH=card?card.getBoundingClientRect().height:220;
+  const pad=panel?(parseFloat(getComputedStyle(panel).paddingTop)||0)+(parseFloat(getComputedStyle(panel).paddingBottom)||0):32;
+  const numH=num && !num.classList.contains('hidden') ? num.getBoundingClientRect().height+12 : 0;
+  return Math.max(96, Math.floor(cardH-pad-numH-8));
+}
 function codeRoom(){
   if(isLandscapeView()){
     const panel=document.querySelector('#viewer:not(.hidden) .panel');
@@ -319,47 +341,76 @@ function placeCanvas(canvas){
   canvas.style.width=(canvas.width/dpr)+'px'; canvas.style.height=(canvas.height/dpr)+'px';
 }
 function isLandscapeView(){ return innerWidth > innerHeight + 40; }
-function clearOpenCardBox(el){ if(!el) return; el.style.width=''; el.style.height=''; }
+function clearOpenCardBox(el){ if(!el) return; el.style.width=''; el.style.height=''; resetCardChrome(el); }
+function cssVarPx(name){ const n=parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)); return Number.isFinite(n)?n:0; }
+function safeBox(){ return { t:cssVarPx('--st')+cssVarPx('--cst'), b:cssVarPx('--sb'), l:cssVarPx('--sl'), r:cssVarPx('--sr') }; }
+function snowCapLift(el){
+  if(!NY||!el) return 0;
+  const cap=el.querySelector('.snowcap'); if(!cap) return 0;
+  const capH=cap.getBoundingClientRect().height || Math.round((el.getBoundingClientRect().width||el.offsetWidth)*50/340);
+  return Math.ceil(capH*0.56);
+}
+function restackTop(){
+  const others=[...document.querySelectorAll('#stack .card:not(.open)')].filter(el=>el.style.visibility!=='hidden' && el.style.opacity!=='0');
+  if(!others.length) return innerHeight-safeBox().b;
+  return Math.min(...others.map(el=>el.getBoundingClientRect().top));
+}
+function syncOpenHint(){
+  const hint=$('#vHint'); if(!hint) return;
+  hint.textContent=isLandscapeView()?'Смахните вниз или коснитесь фона, чтобы закрыть':'Смахните вниз или коснитесь стопки, чтобы закрыть';
+}
 function seatOpenLand(v, el, st){
-  const padX=16, padY=10, gap=16;
-  const cardW=Math.min(400, Math.max(196, Math.round(innerWidth*0.42)));
-  const cardHgt=Math.round(cardW/1.586);
+  const safe=safeBox(), padX=14, padY=10, gap=16;
+  const left0=safe.l+padX, right0=innerWidth-safe.r-padX, top0=safe.t+padY, bot0=innerHeight-safe.b-padY;
+  const availW=Math.max(220, right0-left0), availH=Math.max(160, bot0-top0);
+  let cardW=Math.min(400, Math.max(196, Math.round(availW*0.42)));
+  let cardHgt=Math.round(cardW/1.586);
+  if(cardHgt>availH){ cardHgt=availH; cardW=Math.round(cardHgt*1.586); }
   el.style.width=cardW+'px'; el.style.height=cardHgt+'px';
-  const top=Math.max(padY, Math.round((innerHeight-cardHgt)/2));
-  const left=padX;
-  const stR=st.getBoundingClientRect();
-  el.style.transform='translate3d('+Math.round(left-stR.left)+'px,'+Math.round(top-stR.top)+'px,0)';
-  const viewLeft=left+cardW+gap;
-  v.style.left=viewLeft+'px';
-  v.style.width=Math.max(168, innerWidth-padX-viewLeft)+'px';
+  const viewerW=Math.max(168, availW-cardW-gap);
+  v.style.left=left0+'px';
+  v.style.width=viewerW+'px';
   v.style.right='auto'; v.style.maxWidth='none';
   v.style.maxHeight='none'; v.style.overflowY='visible';
   const viewH=v.offsetHeight;
-  const vTop=Math.max(padY, Math.round((innerHeight-Math.min(viewH, innerHeight-padY*2))/2));
-  v.style.top=vTop+'px';
-  const room=innerHeight-vTop-8;
-  if(viewH>room+1){ v.style.maxHeight=Math.max(140,room)+'px'; v.style.overflowY='auto'; }
+  const usedH=Math.min(viewH, availH);
+  const groupW=cardW+gap+viewerW, groupH=Math.max(cardHgt, usedH);
+  const groupLeft=Math.round(left0+Math.max(0, (availW-groupW)/2));
+  const groupTop=Math.round(top0+Math.max(0, (availH-groupH)/2));
+  const cardTop=groupTop;
+  const stR=st.getBoundingClientRect();
+  el.style.transform='translate3d('+Math.round(groupLeft-stR.left)+'px,'+Math.round(cardTop-stR.top)+'px,0)';
+  v.style.left=(groupLeft+cardW+gap)+'px';
+  v.style.top=groupTop+'px';
+  if(viewH>availH+1){ v.style.maxHeight=availH+'px'; v.style.overflowY='auto'; v.style.top=top0+'px'; }
 }
 function seatOpen(){
   const v=$('#viewer'), el=document.querySelector('#stack .card.open'), st=$('#stack');
   if(!v||v.classList.contains('hidden')||!el||!st) return;
   const land=isLandscapeView();
   document.body.classList.toggle('land-open', land);
+  syncOpenHint();
   if(land){ seatOpenLand(v, el, st); return; }
   clearOpenCardBox(el);
-  const gap=18;
+  const gap=18, safe=safeBox();
   v.style.maxHeight='none'; v.style.overflowY='visible';
-  const viewH=v.offsetHeight, cardHgt=el.offsetHeight;
-  const free=innerHeight-(cardHgt+gap+viewH);
-  const target=18+Math.max(0, Math.round(free/2)-8);
-  el.style.transform='translate3d(0,'+Math.round(target-st.getBoundingClientRect().top)+'px,0)';
+  const viewH=v.offsetHeight, cardHgt=el.offsetHeight, capLift=snowCapLift(el);
+  const topBound=safe.t+8;
+  const stackTop=Math.max(restackTop(), innerHeight-128);
+  const bottomBound=Math.min(stackTop-10, innerHeight-safe.b-8);
+  const groupH=capLift+cardHgt+gap+viewH;
+  const free=bottomBound-topBound;
+  let groupTop=topBound+Math.max(0, Math.round((free-groupH)/2));
+  if(groupTop+groupH>bottomBound) groupTop=Math.max(topBound, Math.round(bottomBound-groupH));
+  const cardTop=Math.round(groupTop+capLift);
+  el.style.transform='translate3d(0,'+Math.round(cardTop-st.getBoundingClientRect().top)+'px,0)';
   const r=el.getBoundingClientRect();
   const top=Math.round(r.bottom+gap);
   v.style.left=Math.round(r.left)+'px';
   v.style.width=Math.round(r.width)+'px';
   v.style.right='auto'; v.style.maxWidth='none';
   v.style.top=top+'px';
-  const room=innerHeight-top-8;
+  const room=Math.min(innerHeight-safe.b-8, stackTop-10)-top;
   if(viewH>room+1){ v.style.maxHeight=Math.max(140,room)+'px'; v.style.overflowY='auto'; }
 }
 function paintCode(canvas,c,opt){
@@ -372,7 +423,8 @@ function paintCode(canvas,c,opt){
   const maxCss=(opt&&opt.max)||codeRoom();
   const dpr=Math.max(1, Math.round(devicePixelRatio||1));
   const matrix=!!CODE_MATRIX[want];
-  const cap=matrix?Math.min(maxCss,196):Math.min(maxCss,292);
+  const landCap=canvas.id==='vCode' && isLandscapeView() && matrix ? landMatrixCap() : 196;
+  const cap=matrix?Math.min(maxCss,landCap):Math.min(maxCss,292);
   const maxPx=Math.floor(cap*dpr);
   const maxH=Math.floor((matrix?cap:want==='pdf417'?150:400)*dpr);
   const draw=(bcid,scale,barH)=>{ try{ bwipjs.toCanvas(canvas, codeOpts(bcid,text,scale,barH)); return bcid; }catch(e){ return ''; } };
@@ -390,6 +442,10 @@ function paintCode(canvas,c,opt){
     draw(used, chosen, Math.round(mm*10)/10);
   }
   placeCanvas(canvas);
+  if(canvas.id==='vCode' && isLandscapeView() && CODE_MATRIX[used]){
+    const cap=landMatrixCap(), w=parseFloat(canvas.style.width)||0, h=parseFloat(canvas.style.height)||0;
+    if(w>cap || h>cap){ const k=Math.min(cap/Math.max(w,1), cap/Math.max(h,1)); canvas.style.width=Math.round(w*k)+'px'; canvas.style.height=Math.round(h*k)+'px'; }
+  }
   return true;
 }
 function drawCode(canvas,c){
@@ -405,7 +461,9 @@ const codeKey=c=>'code_'+hash(c.format+'|'+c.number+'|fit2');
 function codeCache(){ try{ return JSON.parse(localStorage.getItem('codes')||'{}'); }catch(e){ return {}; } }
 function rememberCode(c,canvas){ try{ const m=codeCache(), k=codeKey(c); if(m[k]) return; m[k]=canvas.toDataURL('image/png'); localStorage.setItem('codes',JSON.stringify(m)); }catch(e){} }
 function drawCached(canvas,c){ const u=codeCache()[codeKey(c)]; const x=canvas.getContext('2d');
-  if(!u){ canvas.width=1; canvas.height=1; return; } const im=new Image(); im.onload=()=>{ if(cur!==c && canvas.id==='vCode') return; canvas.width=im.naturalWidth; canvas.height=im.naturalHeight; x.imageSmoothingEnabled=false; x.drawImage(im,0,0); placeCanvas(canvas); if(canvas.id==='vCode') seatOpen(); }; im.src=u; }
+  if(!u){ canvas.width=1; canvas.height=1; return; } const im=new Image(); im.onload=()=>{ if(cur!==c && canvas.id==='vCode') return; canvas.width=im.naturalWidth; canvas.height=im.naturalHeight; x.imageSmoothingEnabled=false; x.drawImage(im,0,0); placeCanvas(canvas);
+    if(canvas.id==='vCode' && isLandscapeView() && CODE_MATRIX[bcidOf(c.format)]){ const cap=landMatrixCap(), w=parseFloat(canvas.style.width)||0, h=parseFloat(canvas.style.height)||0; if(w>cap||h>cap){ const k=Math.min(cap/Math.max(w,1), cap/Math.max(h,1)); canvas.style.width=Math.round(w*k)+'px'; canvas.style.height=Math.round(h*k)+'px'; } }
+    if(canvas.id==='vCode') seatOpen(); }; im.src=u; }
 function warmCodes(){ // pre-render every card's code so the next offline open has it
   if(!window.bwipjs) return; const keep={}, m=codeCache(); let changed=false;
   for(const c of cards){ const k=codeKey(c); if(m[k]){ keep[k]=m[k]; continue; }
@@ -429,9 +487,12 @@ function openCard(c){ cur=c; openedAt=Date.now(); haptic('light'); closeCtx();
 function closeViewer(){ if(!cur) return; cur=null; clearTimeout(retryT); document.body.classList.remove('is-open'); document.body.classList.remove('land-open');
   document.querySelectorAll('#stack .card').forEach(clearOpenCardBox);
   const v=$('#viewer'); v.classList.add('hidden'); v.style.top=v.style.left=v.style.width=v.style.maxHeight=v.style.maxWidth=v.style.right='';
+  const hint=$('#vHint'); if(hint) hint.textContent='Смахните вниз или коснитесь стопки, чтобы закрыть';
   setBright(false); syncBack(); layout(); }
 function setBright(on){ try{ if(tg && tg.isVersionAtLeast('8.0') && tg.setBrightness) tg.setBrightness(on?1:-1); }catch(e){} }
+$('#closeOpenBtn').onclick=()=>closeViewer();
 document.addEventListener('click',e=>{ if(!cur||Date.now()-openedAt<400) return; if(e.target.closest('#viewer,.sheet-wrap,.ctx')) return;
+  if(document.body.classList.contains('land-open')){ closeViewer(); return; }
   if(e.target.closest('.card')||e.target===document.body||e.target.closest('.stack')||e.target===document.documentElement) closeViewer(); });
 if(tg&&tg.BackButton) tg.BackButton.onClick(()=>{ if(isShown('#confirm')) return answerConfirm('keep'); if(isShown('#crop')) return cancelCrop(); if(isShown('#look')) return closeLook(); if(isShown('#art')) return requestCloseArt(); if(isShown('#editor')) return requestCloseEditor(); if(isShown('#addMenu')) return closeSheet('#addMenu'); closeViewer(); });
 (()=>{ let y0=null, el=null; const V=()=>$('#viewer');
