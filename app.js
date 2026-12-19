@@ -4,13 +4,13 @@ const APP_V = 32;
 const NY_FORCE = false;
 const THEME_KEY = 'kartochki_profile_theme';
 const THEME_OK = ['nastya','anton'];
-const THEME_META = { nastya:'#fbf7f8', anton:'#1c1a1e' };
-const THEME_TG = { nastya:'#fff0f6', anton:'#1c1a1e' };
+const THEME_META = { nastya:'#fbf7f8', anton:'#121116' };
+const THEME_TG = { nastya:'#fff0f6', anton:'#121116' };
 const THEME_OPTS = [['nastya','Настя'],['anton','Антон']];
-const ANTON_SWATCH = ['#6e3336','#3d4d66','#2f4a38','#b8893e','#6b4a32','#3a3a3e','#e4d2b0'];
-const ANTON_SEED = {'АШАН':'#6e3336','Дикси':'#3d4d66','Магнит':'#2f4a38','Пятёрочка':'#b8893e','SPAR':'#6b4a32','Перекрёсток':'#3a3a3e','METRO':'#e4d2b0'};
-const ANTON_ICON_SEED = {'АШАН':'swords','Дикси':'helm','Магнит':'shield','Пятёрочка':'crown','SPAR':'axe','Перекрёсток':'tower','METRO':'shield-swords'};
-const ANTON_ICONS = ['swords','helm','shield','crown','axe','tower','shield-swords','key','cup','halberd','mace','banner'];
+const ANTON_SWATCH = ['#5e2929','#2c425c','#354b32','#926f39','#6a4427','#353942','#d9c8a9'];
+const ANTON_SEED = {'АШАН':'#5e2929','Дикси':'#2c425c','Магнит':'#354b32','Пятёрочка':'#926f39','SPAR':'#6a4427','Перекрёсток':'#353942','METRO':'#d9c8a9'};
+const ANTON_ICON_SEED = {'АШАН':'swords','Дикси':'helm','Магнит':'shield','Пятёрочка':'crown','SPAR':'axe','Перекрёсток':'tower','METRO':'crest'};
+const ANTON_ICONS = ['swords','helm','shield','crown','axe','tower','crest','banner'];
 function normalizeTheme(t){ return (t==='anton'||t==='anton-iron'||t==='anton-codex'||t==='anton-forge')?'anton':'nastya'; }
 function readTheme(){ try{ const raw=localStorage.getItem(THEME_KEY); const t=normalizeTheme(raw); if(raw && raw!==t) localStorage.setItem(THEME_KEY, t); return t; }catch(e){ return 'nastya'; } }
 let PROFILE = readTheme();
@@ -137,7 +137,7 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const STRIP = 60;           // visible top strip of each stacked card
 let list = [], cur = null, els = new Map(), spread = 0, activeEnd = null;
 for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev,e=>{ if(activeEnd) setTimeout(()=>activeEnd&&activeEnd(e),0); },true);
-function antonMaxShift(){ const w=$('#stack').clientWidth||320; return Math.max(36, Math.min(64, Math.round(w*0.16))); }
+function antonMaxShift(){ return 42; }
 function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(200, w-antonMaxShift()):w; }
 function cardH(){ return Math.round((isAnton()?cardW():($('.top').clientWidth||cardW()))/1.586); }
 function stackStrip(){ return isAnton()?54:STRIP; }
@@ -155,17 +155,10 @@ function displayColor(c){
   return ANTON_SWATCH[hash(String((c&&c.id)||name||'x'))%ANTON_SWATCH.length];
 }
 function antonShift(i){
-  if(!isAnton() || !list.length) return 0;
-  const sc=$('#scroller'), st=$('#stack');
-  const strip=stackStrip();
-  const stackTop=(st&&st.offsetTop)||0;
-  const scroll=(sc&&sc.scrollTop)||0;
-  let first=0;
-  for(let k=0;k<list.length;k++){ if(stackTop+k*strip+18>=scroll){ first=k; break; } first=k; }
-  const win=6;
-  const rel=Math.max(0, Math.min(win, i-first));
-  const steps=Math.max(1, Math.min(win, list.length-1));
-  return Math.round(rel*antonMaxShift()/steps);
+  if(!isAnton() || list.length<2) return 0;
+  const maxIndent=antonMaxShift();
+  const stepX=Math.min(7, maxIndent/Math.max(1, list.length-1));
+  return Math.round(Math.max(0, i)*stepX);
 }
 function hash(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
 function twinkles(id){ let h=hash(id), o='';
@@ -186,7 +179,7 @@ function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUp
 function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
-  const anton=isAnton()?`<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i><img class="kicon" alt="" draggable="false" src="assets/anton/icon-${antonIcon(v)}.svg?v=32"><i class="kcrest" aria-hidden="true"></i>`:'';
+  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=32">`:'';
   const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:`${anton}<div class="nm">${name}</div>`;
   return `${bg}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
 }

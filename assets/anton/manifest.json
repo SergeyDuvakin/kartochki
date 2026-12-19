@@ -1,0 +1,10 @@
+{
+  "version": "aff48c1532",
+  "atlases": [
+    {
+      "name": "atlas",
+      "image": "atlas.png",
+      "data": "atlas.json"
+    }
+  ]
+}

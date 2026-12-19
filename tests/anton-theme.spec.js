@@ -124,6 +124,11 @@ test('Anton stack of 16 cards never overflows horizontally, before and after scr
   expect(seen.scroll).toBeLessThanOrEqual(seen.inner);
   expect(seen.body).toBeLessThanOrEqual(seen.inner);
   expect(seen.scroller).toBeLessThanOrEqual(seen.inner);
+  const xs = await page.evaluate(() => [...document.querySelectorAll('#stack .card')]
+    .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))
+    .map(el => Math.round(el.getBoundingClientRect().left)));
+  expect(xs[xs.length - 1]).toBeGreaterThan(xs[0] + 20);
+  expect(new Set(xs).size).toBeGreaterThan(8);
 });
 
 test('Anton open card keeps a white code panel and a clean landscape', async ({ page }) => {
@@ -170,7 +175,7 @@ test('seed cards keep distinct knight icons after frequency sort', async ({ page
   await boot(page);
   await pickTheme(page, 'Антон');
   const icons = await page.evaluate(() => {
-    const want = { 'АШАН': 'swords', 'Дикси': 'helm', 'Магнит': 'shield', 'Пятёрочка': 'crown', 'SPAR': 'axe', 'Перекрёсток': 'tower', 'METRO': 'shield-swords' };
+    const want = { 'АШАН': 'swords', 'Дикси': 'helm', 'Магнит': 'shield', 'Пятёрочка': 'crown', 'SPAR': 'axe', 'Перекрёсток': 'tower', 'METRO': 'crest' };
     return window.__app.cards().map(c => [c.name, window.__app.theme.icon(c), want[c.name]]);
   });
   for (const [name, got, want] of icons) {

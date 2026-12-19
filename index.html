@@ -22,8 +22,8 @@
   var root=document.documentElement;
   root.setAttribute('data-user-theme',t);
   var meta=document.querySelector('meta[name="theme-color"]');
-  if(meta)meta.setAttribute('content',t==='anton'?'#1c1a1e':'#fbf7f8');
-  if(t==='anton'){root.style.background='#1c1a1e';root.style.colorScheme='dark';}
+  if(meta)meta.setAttribute('content',t==='anton'?'#121116':'#fbf7f8');
+  if(t==='anton'){root.style.background='#121116';root.style.colorScheme='dark';}
   var d=new Date(),m=d.getMonth(),n=d.getDate();
   if(t==='nastya'&&((m===11&&n>=14)||(m===0&&n<=15)))root.classList.add('ny');
 }catch(e){}})();
@@ -41,6 +41,7 @@
 <link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
+<div id="antonWall" aria-hidden="true"><i class="aw-tile"></i><i class="aw-pillar left"></i><i class="aw-pillar right"></i><i class="aw-arch left"></i><i class="aw-arch right"></i><i class="aw-battle"></i></div>
 <div id="fx" aria-hidden="true"></div>
 <div id="burst" aria-hidden="true"></div>
 <div id="crumbs" aria-hidden="true"></div>
@@ -62,8 +63,10 @@
 <div id="scroller" class="scroller"><div class="inner">
 <header class="top">
   <div class="titlebar">
-    <img class="anton-banner" alt="" src="assets/anton/banner.svg?v=32">
-    <h1>Карточки</h1>
+    <div class="anton-tier-top">
+      <img class="anton-banner" alt="" src="assets/anton/sprites/emblem_banner.png?v=32">
+      <h1>Карточки</h1>
+    </div>
     <div class="tools">
       <button id="addBtn" class="pill one" aria-label="Добавить карту"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <div class="pill two">
@@ -123,8 +126,8 @@
       <label><span>Формат</span><select id="fFmt"></select></label>
     </div>
     <div id="antonScan" class="anton-scan">
-      <button type="button" id="antonCam"><img alt="" src="assets/anton/icon-camera.svg?v=32">Камера</button>
-      <label id="antonPhoto"><img alt="" src="assets/anton/icon-photo.svg?v=32">Из фото<input id="antonFile" type="file" accept="image/*"></label>
+      <button type="button" id="antonCam"><img alt="" src="assets/anton/sprites/icon_camera.png?v=32">Камера</button>
+      <label id="antonPhoto"><img alt="" src="assets/anton/sprites/icon_gallery.png?v=32">Из фото<input id="antonFile" type="file" accept="image/*"></label>
     </div>
     <div id="antonColorBlock" class="anton-colors">
       <p>Цвет карты</p>
