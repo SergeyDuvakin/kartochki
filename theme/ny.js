@@ -2,7 +2,7 @@
 // Decor only. The barcode panel is never a target.
 (function () {
   'use strict';
-  const V = 30;
+  const V = 31;
   const SNOW_MAX = 32;
   const params = { snow: SNOW_MAX };
   let snowRun = null;
