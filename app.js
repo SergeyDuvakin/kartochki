@@ -138,7 +138,7 @@ const STRIP = 60;           // visible top strip of each stacked card
 let list = [], cur = null, els = new Map(), spread = 0, activeEnd = null;
 for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev,e=>{ if(activeEnd) setTimeout(()=>activeEnd&&activeEnd(e),0); },true);
 function antonMaxShift(){ const w=$('#stack').clientWidth||320; return Math.max(36, Math.round(w*0.17)); }
-function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(200, Math.round(w*0.88)):w; }
+function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(240, Math.round(w-36)):w; }
 function cardH(){ return isAnton()?120:Math.round((($('.top').clientWidth||cardW()))/1.586); }
 function antonCardH(i){ return i===list.length-1?138:120; }
 function stackStrip(){ return isAnton()?54:STRIP; }
@@ -158,7 +158,7 @@ function displayColor(c){
 function antonShift(i){
   if(!isAnton() || list.length<2) return 0;
   const maxIndent=Math.max(0, ($('#stack').clientWidth||0)-cardW());
-  const stepX=Math.min(10, maxIndent/Math.max(1, list.length-1));
+  const stepX=Math.min(12, maxIndent/Math.max(1, list.length-1));
   return Math.round(Math.max(0, i)*stepX);
 }
 function hash(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
@@ -347,6 +347,10 @@ function codeRoom(){
     const panel=document.querySelector('#viewer:not(.hidden) .panel');
     if(panel && panel.clientWidth>40) return Math.max(168, Math.round(panel.clientWidth-32));
   }
+  if(isAnton()){
+    const panel=document.querySelector('#viewer:not(.hidden) .panel');
+    if(panel && panel.clientWidth>40) return Math.max(168, Math.round(panel.clientWidth*0.92));
+  }
   const card=document.querySelector('#stack .card.open')||document.querySelector('#stack .card');
   const w=card?card.getBoundingClientRect().width:Math.min(innerWidth-40,420);
   return Math.max(168, Math.round(w-8*2-16*2));
@@ -361,6 +365,12 @@ function codeOpts(bcid,text,scale,barH){
 function placeCanvas(canvas){
   const dpr=Math.max(1, Math.round(devicePixelRatio||1));
   canvas.style.width=(canvas.width/dpr)+'px'; canvas.style.height=(canvas.height/dpr)+'px';
+  if(isAnton() && canvas.id==='vCode' && canvas.width>8){
+    const panel=canvas.closest('.panel');
+    const room=panel?panel.clientWidth*0.84:0;
+    const cssW=canvas.width/dpr, cssH=canvas.height/dpr;
+    if(room>cssW){ canvas.style.width=Math.round(room)+'px'; canvas.style.height=Math.round(cssH*(room/cssW))+'px'; }
+  }
 }
 function isLandscapeView(){ return innerWidth > innerHeight + 40; }
 function clearOpenCardBox(el){ if(!el) return; el.style.width=''; el.style.height=''; resetCardChrome(el); }
