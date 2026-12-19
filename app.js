@@ -137,10 +137,11 @@ const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const STRIP = 60;           // visible top strip of each stacked card
 let list = [], cur = null, els = new Map(), spread = 0, activeEnd = null;
 for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev,e=>{ if(activeEnd) setTimeout(()=>activeEnd&&activeEnd(e),0); },true);
-function antonMaxShift(){ return 42; }
-function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(200, w-antonMaxShift()):w; }
-function cardH(){ return Math.round((isAnton()?cardW():($('.top').clientWidth||cardW()))/1.586); }
-function stackStrip(){ return isAnton()?54:STRIP; }
+function antonMaxShift(){ const w=$('#stack').clientWidth||320; return Math.max(36, Math.round(w*0.17)); }
+function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(200, Math.round(w*0.83)):w; }
+function cardH(){ return isAnton()?120:Math.round((($('.top').clientWidth||cardW()))/1.586); }
+function antonCardH(i){ return i===list.length-1?138:120; }
+function stackStrip(){ return isAnton()?50:STRIP; }
 function antonIcon(c){
   const name=String((c&&c.name)||'').trim();
   if(ANTON_ICON_SEED[name]) return ANTON_ICON_SEED[name];
@@ -156,8 +157,8 @@ function displayColor(c){
 }
 function antonShift(i){
   if(!isAnton() || list.length<2) return 0;
-  const maxIndent=antonMaxShift();
-  const stepX=Math.min(7, maxIndent/Math.max(1, list.length-1));
+  const maxIndent=Math.max(0, ($('#stack').clientWidth||0)-cardW());
+  const stepX=Math.min(10, maxIndent/Math.max(1, list.length-1));
   return Math.round(Math.max(0, i)*stepX);
 }
 function hash(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
@@ -180,12 +181,17 @@ function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
   const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=32">`:'';
-  const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:`${anton}<div class="nm">${name}</div>`;
-  return `${bg}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
+  const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:(isAnton()?`${anton}<div class="nline"><div class="nm">${name}</div>${tailOf(v)}</div>`:`${anton}<div class="nm">${name}</div>`);
+  return `${bg}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${isAnton()&&!has?'':tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
 }
 function mountCard(el, v){
   const has=!!(v.mode==='image' && v.url), color=v.color||PALETTE[0];
   el.style.background=isAnton() && !has ? color : grad(color);
+  if(isAnton() && !has) el.style.backgroundClip='padding-box';
+  else if(el.style.getPropertyValue('background-clip')){
+    el.style.removeProperty('background-clip');
+    el.style.background=grad(color);
+  }
   el.classList.toggle('has-bg', has);
   el.classList.toggle('dark', has ? v.tone!=='dark' : isLight(color));
   if(has) delete el.dataset.fell;
@@ -244,16 +250,16 @@ function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document
     const stTop=st.getBoundingClientRect().top;
     const peekTop=innerHeight-128;
     list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
-      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.transform='translate3d(0,0,0)'; }
-      else if(land){ el.style.opacity=0; el.style.visibility='hidden'; el.style.pointerEvents='none'; el.style.transform=`translate3d(0,${innerHeight+80}px,0)`; }
-      else { resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; const y=Math.round(peekTop-stTop+(i<iy?i:i-1)*10); el.style.transform=`translate3d(0,${y}px,0) scale(.94)`; } });
-    st.style.height=H+'px'; seatOpen(); return; }
+      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'112px':''; el.style.transform='translate3d(0,0,0)'; }
+      else if(land || isAnton()){ el.style.opacity=0; el.style.visibility='hidden'; el.style.pointerEvents='none'; el.style.transform=`translate3d(0,${innerHeight+80}px,0)`; }
+      else { resetCardChrome(el); el.style.width=''; const y=Math.round(peekTop-stTop+(i<iy?i:i-1)*10); el.style.transform=`translate3d(0,${y}px,0) scale(.94)`; } });
+    st.style.height=(isAnton()&&!land?112:H)+'px'; seatOpen(); return; }
   document.body.classList.remove('land-open');
-  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=''; if(el.classList.contains('dragging')) return;
+  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
     const x=isAnton()?antonShift(i):0;
     el.style.transform=`translate3d(${x}px,${i*strip + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0)}px,0)`; });
-  st.style.height = list.length ? ((list.length-1)*strip+H)+'px' : '0';
+  st.style.height = list.length ? ((list.length-1)*strip+(isAnton()?antonCardH(list.length-1):H))+'px' : '0';
 }
 function syncViewport(){
   layout();
@@ -412,7 +418,7 @@ function seatOpen(){
   v.style.maxHeight='none'; v.style.overflowY='visible';
   const viewH=v.offsetHeight, cardHgt=el.offsetHeight, capLift=snowCapLift(el);
   const topBound=safe.t+8;
-  const stackTop=Math.max(restackTop(), innerHeight-128);
+  const stackTop=isAnton()?(innerHeight-safe.b-8):Math.max(restackTop(), innerHeight-128);
   const bottomBound=Math.min(stackTop-10, innerHeight-safe.b-8);
   const groupH=capLift+cardHgt+gap+viewH;
   const free=bottomBound-topBound;

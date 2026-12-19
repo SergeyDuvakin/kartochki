@@ -108,6 +108,15 @@ test('Anton stack of 16 cards never overflows horizontally, before and after scr
   await boot(page, { empty: true });
   await page.evaluate(() => localStorage.setItem('kartochki_profile_theme', 'anton'));
   await seedMany(page, 16);
+  await page.locator('#stack .card').nth(15).waitFor();
+  await page.waitForFunction(() => {
+    const cards = [...document.querySelectorAll('#stack .card')];
+    if (cards.length !== 16) return false;
+    const xs = cards
+      .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))
+      .map(el => Math.round(el.getBoundingClientRect().left));
+    return xs[xs.length - 1] > xs[0] + 20;
+  });
   const measure = () => page.evaluate(() => ({
     scroll: document.documentElement.scrollWidth,
     inner: window.innerWidth,
@@ -119,7 +128,14 @@ test('Anton stack of 16 cards never overflows horizontally, before and after scr
   expect(seen.body).toBeLessThanOrEqual(seen.inner);
   expect(seen.scroller).toBeLessThanOrEqual(seen.inner);
   await page.locator('#scroller').evaluate(el => { el.scrollTop = el.scrollHeight; });
-  await page.waitForTimeout(200);
+  await page.waitForFunction(() => {
+    const cards = [...document.querySelectorAll('#stack .card')];
+    if (cards.length !== 16) return false;
+    const xs = cards
+      .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))
+      .map(el => Math.round(el.getBoundingClientRect().left));
+    return xs[xs.length - 1] > xs[0] + 20;
+  });
   seen = await measure();
   expect(seen.scroll).toBeLessThanOrEqual(seen.inner);
   expect(seen.body).toBeLessThanOrEqual(seen.inner);

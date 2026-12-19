@@ -6,6 +6,7 @@ const SHELL = ['./', 'index.html', 'style.css?v=32', 'app.js?v=32', 'theme/palet
   'assets/fonts/pixelify-sans-cyrillic-400.woff2', 'assets/fonts/pixelify-sans-latin-400.woff2',
   'assets/fonts/pixelify-sans-cyrillic-700.woff2', 'assets/fonts/pixelify-sans-latin-700.woff2',
   'assets/fonts/tektur-cyrillic-500.woff2', 'assets/fonts/tektur-latin-500.woff2',
+  'assets/fonts/tektur-cyrillic-600.woff2', 'assets/fonts/tektur-latin-600.woff2',
   'assets/anton/atlas.png', 'assets/anton/atlas.json', 'assets/anton/manifest.json',
   'assets/anton/sprites/bg_arch_corner.png?v=32', 'assets/anton/sprites/bg_battlement.png?v=32',
   'assets/anton/sprites/bg_pillar.png?v=32', 'assets/anton/sprites/bg_wall_tile.png?v=32',
