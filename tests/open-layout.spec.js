@@ -137,6 +137,9 @@ test('landscape open card hides the stack and stays inside the safe viewport', a
     expect(Math.abs(seen.groupCenterY - seen.vh / 2), card.format + ' group centered y').toBeLessThan(18);
     expect(seen.open.l, card.format + ' card clear of left edge').toBeGreaterThanOrEqual(seen.safe.l + 8);
     expect(seen.viewer.r, card.format + ' panel clear of right edge').toBeLessThanOrEqual(seen.vw - seen.safe.r - 8);
+    expect(seen.panel.h, card.format + ' panel not taller than card').toBeLessThanOrEqual(seen.open.h + 2);
+    expect(seen.panel.t, card.format + ' panel top not above card').toBeGreaterThanOrEqual(seen.open.t - 2);
+    expect(Math.abs(seen.viewer.t - seen.open.t), card.format + ' card and code tops align').toBeLessThan(4);
     await expect(page.locator('#closeOpenBtn')).toBeVisible();
     await page.locator('#closeOpenBtn').click();
     await expect(page.locator('#viewer')).toBeHidden();

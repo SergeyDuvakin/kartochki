@@ -278,6 +278,15 @@ $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.
 const CODE_QUIET={qrcode:8,datamatrix:2,azteccode:2,ean13:11,ean8:7,upca:9,code128:10,code39:10,interleaved2of5:10,rationalizedCodabar:10,pdf417:2};
 const CODE_MATRIX={qrcode:1,datamatrix:1,azteccode:1};
 function bcidOf(format){ return (FORMATS.find(f=>f[0]===format)||[0,'code128'])[1]; }
+function landMatrixCap(){
+  const card=document.querySelector('#stack .card.open');
+  const panel=document.querySelector('#viewer .panel');
+  const num=document.querySelector('#numRow');
+  const cardH=card?card.getBoundingClientRect().height:220;
+  const pad=panel?(parseFloat(getComputedStyle(panel).paddingTop)||0)+(parseFloat(getComputedStyle(panel).paddingBottom)||0):32;
+  const numH=num && !num.classList.contains('hidden') ? num.getBoundingClientRect().height+12 : 0;
+  return Math.max(96, Math.floor(cardH-pad-numH-8));
+}
 function codeRoom(){
   if(isLandscapeView()){
     const panel=document.querySelector('#viewer:not(.hidden) .panel');
@@ -335,11 +344,11 @@ function seatOpenLand(v, el, st){
   const groupW=cardW+gap+viewerW, groupH=Math.max(cardHgt, usedH);
   const groupLeft=Math.round(left0+Math.max(0, (availW-groupW)/2));
   const groupTop=Math.round(top0+Math.max(0, (availH-groupH)/2));
-  const cardTop=Math.round(groupTop+(groupH-cardHgt)/2);
+  const cardTop=groupTop;
   const stR=st.getBoundingClientRect();
   el.style.transform='translate3d('+Math.round(groupLeft-stR.left)+'px,'+Math.round(cardTop-stR.top)+'px,0)';
   v.style.left=(groupLeft+cardW+gap)+'px';
-  v.style.top=Math.round(groupTop+(groupH-usedH)/2)+'px';
+  v.style.top=groupTop+'px';
   if(viewH>availH+1){ v.style.maxHeight=availH+'px'; v.style.overflowY='auto'; v.style.top=top0+'px'; }
 }
 function seatOpen(){
@@ -381,7 +390,8 @@ function paintCode(canvas,c,opt){
   const maxCss=(opt&&opt.max)||codeRoom();
   const dpr=Math.max(1, Math.round(devicePixelRatio||1));
   const matrix=!!CODE_MATRIX[want];
-  const cap=matrix?Math.min(maxCss,196):Math.min(maxCss,292);
+  const landCap=canvas.id==='vCode' && isLandscapeView() && matrix ? landMatrixCap() : 196;
+  const cap=matrix?Math.min(maxCss,landCap):Math.min(maxCss,292);
   const maxPx=Math.floor(cap*dpr);
   const maxH=Math.floor((matrix?cap:want==='pdf417'?150:400)*dpr);
   const draw=(bcid,scale,barH)=>{ try{ bwipjs.toCanvas(canvas, codeOpts(bcid,text,scale,barH)); return bcid; }catch(e){ return ''; } };
@@ -399,6 +409,10 @@ function paintCode(canvas,c,opt){
     draw(used, chosen, Math.round(mm*10)/10);
   }
   placeCanvas(canvas);
+  if(canvas.id==='vCode' && isLandscapeView() && CODE_MATRIX[used]){
+    const cap=landMatrixCap(), w=parseFloat(canvas.style.width)||0, h=parseFloat(canvas.style.height)||0;
+    if(w>cap || h>cap){ const k=Math.min(cap/Math.max(w,1), cap/Math.max(h,1)); canvas.style.width=Math.round(w*k)+'px'; canvas.style.height=Math.round(h*k)+'px'; }
+  }
   return true;
 }
 function drawCode(canvas,c){
@@ -414,7 +428,9 @@ const codeKey=c=>'code_'+hash(c.format+'|'+c.number+'|fit2');
 function codeCache(){ try{ return JSON.parse(localStorage.getItem('codes')||'{}'); }catch(e){ return {}; } }
 function rememberCode(c,canvas){ try{ const m=codeCache(), k=codeKey(c); if(m[k]) return; m[k]=canvas.toDataURL('image/png'); localStorage.setItem('codes',JSON.stringify(m)); }catch(e){} }
 function drawCached(canvas,c){ const u=codeCache()[codeKey(c)]; const x=canvas.getContext('2d');
-  if(!u){ canvas.width=1; canvas.height=1; return; } const im=new Image(); im.onload=()=>{ if(cur!==c && canvas.id==='vCode') return; canvas.width=im.naturalWidth; canvas.height=im.naturalHeight; x.imageSmoothingEnabled=false; x.drawImage(im,0,0); placeCanvas(canvas); if(canvas.id==='vCode') seatOpen(); }; im.src=u; }
+  if(!u){ canvas.width=1; canvas.height=1; return; } const im=new Image(); im.onload=()=>{ if(cur!==c && canvas.id==='vCode') return; canvas.width=im.naturalWidth; canvas.height=im.naturalHeight; x.imageSmoothingEnabled=false; x.drawImage(im,0,0); placeCanvas(canvas);
+    if(canvas.id==='vCode' && isLandscapeView() && CODE_MATRIX[bcidOf(c.format)]){ const cap=landMatrixCap(), w=parseFloat(canvas.style.width)||0, h=parseFloat(canvas.style.height)||0; if(w>cap||h>cap){ const k=Math.min(cap/Math.max(w,1), cap/Math.max(h,1)); canvas.style.width=Math.round(w*k)+'px'; canvas.style.height=Math.round(h*k)+'px'; } }
+    if(canvas.id==='vCode') seatOpen(); }; im.src=u; }
 function warmCodes(){ // pre-render every card's code so the next offline open has it
   if(!window.bwipjs) return; const keep={}, m=codeCache(); let changed=false;
   for(const c of cards){ const k=codeKey(c); if(m[k]){ keep[k]=m[k]; continue; }
