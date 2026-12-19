@@ -1,5 +1,5 @@
 'use strict';
-const APP_V = 33;
+const APP_V = 34;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 const THEME_KEY = 'kartochki_profile_theme';
@@ -187,21 +187,21 @@ function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=33" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=34" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY || isAnton()) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=33">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=34">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=33`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=34`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
-  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=33">`:'';
+  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=34">`:'';
   const rivets=isAnton()&&!has?'<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i>':'';
   const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:(isAnton()?`${anton}<div class="nline"><div class="nm">${name}</div>${tailOf(v)}</div>`:`${anton}<div class="nm">${name}</div>`);
   return `${bg}${rivets}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${isAnton()&&!has?'':tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
@@ -285,10 +285,10 @@ function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document
     const stTop=st.getBoundingClientRect().top;
     const peekTop=innerHeight-128;
     list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
-      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'144px':''; const ox=isAnton()&&!land?Math.round((st.clientWidth-cardW())/2):0; el.style.transform=`translate3d(${ox}px,0,0)`; }
+      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'auto':''; const ox=isAnton()&&!land?Math.round((st.clientWidth-cardW())/2):0; el.style.transform=`translate3d(${ox}px,0,0)`; }
       else if(land || isAnton()){ el.style.opacity=0; el.style.visibility='hidden'; el.style.pointerEvents='none'; el.style.transform=`translate3d(0,${innerHeight+80}px,0)`; }
       else { resetCardChrome(el); el.style.width=''; const y=Math.round(peekTop-stTop+(i<iy?i:i-1)*10); el.style.transform=`translate3d(0,${y}px,0) scale(.94)`; } });
-    st.style.height=(isAnton()&&!land?144:H)+'px'; seatOpen(); return; }
+    st.style.height=(isAnton()&&!land?Math.max(124, els.get(cur.id).offsetHeight||124):H)+'px'; seatOpen(); return; }
   document.body.classList.remove('land-open');
   list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.setProperty('--idx', String(i)); resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
@@ -464,7 +464,7 @@ function seatOpen(){
   syncOpenHint();
   if(land){ seatOpenLand(v, el, st); return; }
   clearOpenCardBox(el);
-  if(isAnton() && !land){ el.style.width=antonOpenW()+'px'; el.style.height='144px'; }
+  if(isAnton() && !land){ el.style.width=antonOpenW()+'px'; el.style.height='auto'; }
   const gap=18, safe=safeBox();
   v.style.maxHeight='none'; v.style.overflowY='visible';
   const viewH=v.offsetHeight, cardHgt=el.offsetHeight, capLift=snowCapLift(el);
