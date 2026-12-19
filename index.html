@@ -9,26 +9,43 @@
 <meta name="theme-color" content="#fbf7f8">
 <title>Карточки</title>
 <script>
-/* «Праздник» before first paint: same date window as nyInSeason() in app.js (14 Dec - 15 Jan, local date). */
-(function(){try{var d=new Date(),m=d.getMonth(),n=d.getDate();if((m===11&&n>=14)||(m===0&&n<=15))document.documentElement.classList.add('ny');}catch(e){}})();
+/* Profile theme + «Праздник» before first paint. Anton skips the holiday class so pink/snow never flash. */
+(function(){try{
+  var t='nastya';
+  try{
+    var s=localStorage.getItem('kartochki_profile_theme');
+    if(s==='anton'||s==='anton-iron'||s==='anton-codex'||s==='anton-forge'){
+      t='anton';
+      if(s!=='anton') localStorage.setItem('kartochki_profile_theme','anton');
+    }
+  }catch(e){}
+  var root=document.documentElement;
+  root.setAttribute('data-user-theme',t);
+  var meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.setAttribute('content',t==='anton'?'#1c1a1e':'#fbf7f8');
+  if(t==='anton'){root.style.background='#1c1a1e';root.style.colorScheme='dark';}
+  var d=new Date(),m=d.getMonth(),n=d.getDate();
+  if(t==='nastya'&&((m===11&&n>=14)||(m===0&&n<=15)))root.classList.add('ny');
+}catch(e){}})();
 </script>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Карточки">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="apple-touch-icon" href="icon-180.png?v=31">
-<link rel="icon" type="image/png" href="icon-192.png?v=31">
-<script src="vendor/telegram-web-app.js?v=31"></script>
+<link rel="apple-touch-icon" href="icon-180.png?v=32">
+<link rel="icon" type="image/png" href="icon-192.png?v=32">
+<script src="vendor/telegram-web-app.js?v=32"></script>
 <script id="bwipJs" src="vendor/bwip-js-4.11.4.min.js" defer></script>
 
-<link rel="stylesheet" href="style.css?v=31">
+<link rel="stylesheet" href="style.css?v=32">
 </head>
 <body>
 <div id="fx" aria-hidden="true"></div>
 <div id="burst" aria-hidden="true"></div>
 <div id="crumbs" aria-hidden="true"></div>
 <section id="viewer" class="viewer hidden">
+  <button id="antonClose" class="anton-close" type="button" aria-label="Закрыть"></button>
   <div class="pass" id="vPass">
     <div class="panel">
       <div class="codebox"><canvas id="vCode"></canvas></div>
@@ -45,6 +62,7 @@
 <div id="scroller" class="scroller"><div class="inner">
 <header class="top">
   <div class="titlebar">
+    <img class="anton-banner" alt="" src="assets/anton/banner.svg?v=32">
     <h1>Карточки</h1>
     <div class="tools">
       <button id="addBtn" class="pill one" aria-label="Добавить карту"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -54,7 +72,7 @@
       </div>
     </div>
   </div>
-  <div class="garland"><img class="g-bright" alt="" src="assets/ny/garland-wire.svg?v=31"><img class="g-dim" alt="" src="assets/ny/garland-wire.svg?v=31"></div>
+  <div class="garland"><img class="g-bright" alt="" src="assets/ny/garland-wire.svg?v=32"><img class="g-dim" alt="" src="assets/ny/garland-wire.svg?v=32"></div>
   <div id="ny-salute" aria-hidden="true"></div>
   <div id="searchBar" class="searchbar">
     <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Поиск" autocomplete="off"></label>
@@ -95,13 +113,22 @@
   <div class="backdrop"></div>
   <form id="form" class="sheet">
     <div class="grabber"></div>
-    <div class="formhead"><button type="button" id="edCancel" class="text">Отмена</button><h3 id="edTitle">Новая карта</h3><button type="submit" class="text strong">Готово</button></div>
+    <div class="formhead"><button type="button" id="edCancel" class="text">Отмена</button><h3 id="edTitle">Новая карта</h3><button type="submit" class="text strong" id="edSave">Готово</button></div>
+    <button type="button" id="antonEdX" class="anton-edx" aria-label="Закрыть"></button>
     <div id="edPreview" class="card mini"></div>
     <div class="group fields">
       <label><span>Магазин</span><input id="fName" list="shops" required placeholder="Например, АШАН" autocomplete="off"></label>
       <label><span>Код</span><input id="fNum" required autocomplete="off" placeholder="Содержимое кода"></label>
       <label><span>Номер</span><input id="fDisp" inputmode="numeric" autocomplete="off" placeholder="Как на карте (необяз.)"></label>
       <label><span>Формат</span><select id="fFmt"></select></label>
+    </div>
+    <div id="antonScan" class="anton-scan">
+      <button type="button" id="antonCam"><img alt="" src="assets/anton/icon-camera.svg?v=32">Камера</button>
+      <label id="antonPhoto"><img alt="" src="assets/anton/icon-photo.svg?v=32">Из фото<input id="antonFile" type="file" accept="image/*"></label>
+    </div>
+    <div id="antonColorBlock" class="anton-colors">
+      <p>Цвет карты</p>
+      <div id="antonSwatches" class="anton-swatches"></div>
     </div>
     <datalist id="shops"></datalist>
     <div class="group artgroup">
@@ -187,9 +214,9 @@
 <div id="toast" class="toast"></div>
 <div id="bkOffer" class="bkoffer" role="status"><span>Обновить копию в Файлах?</span><button data-b="save" class="strong">Сохранить</button><button data-b="later">Позже</button></div>
 <input id="restoreIn" type="file" accept=".json,application/json,text/plain,*/*" multiple hidden>
-<script src="seed.js?v=31"></script>
-<script src="theme/palette.js?v=31"></script>
-<script src="theme/ny.js?v=31"></script>
-<script src="app.js?v=31"></script>
+<script src="seed.js?v=32"></script>
+<script src="theme/palette.js?v=32"></script>
+<script src="theme/ny.js?v=32"></script>
+<script src="app.js?v=32"></script>
 </body>
 </html>
