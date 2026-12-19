@@ -7,8 +7,17 @@ const THEME_OK = ['nastya','anton'];
 const THEME_META = { nastya:'#fbf7f8', anton:'#121116' };
 const THEME_TG = { nastya:'#fff0f6', anton:'#121116' };
 const THEME_OPTS = [['nastya','Настя'],['anton','Антон']];
-const ANTON_SWATCH = ['#5e2929','#2c425c','#354b32','#926f39','#6a4427','#353942','#d9c8a9'];
-const ANTON_SEED = {'АШАН':'#5e2929','Дикси':'#2c425c','Магнит':'#354b32','Пятёрочка':'#926f39','SPAR':'#6a4427','Перекрёсток':'#353942','METRO':'#d9c8a9'};
+const ANTON_SWATCH = ['#63292a','#263852','#2e452b','#9e7647','#5e4228','#2e323c','#dfd0b2'];
+const ANTON_SEED = {'АШАН':'#63292a','Дикси':'#263852','Магнит':'#2e452b','Пятёрочка':'#9e7647','SPAR':'#5e4228','Перекрёсток':'#2e323c','METRO':'#dfd0b2'};
+const ANTON_TONE = {
+  '#63292a':['#823836','#451c1d','#efe4cc'],
+  '#263852':['#6288b5','#1a1b22','#efe4cc'],
+  '#2e452b':['#5c7f4d','#1e2d1e','#efe4cc'],
+  '#9e7647':['#e0b96d','#5e4228','#efe4cc'],
+  '#5e4228':['#9e7647','#2b1d12','#efe4cc'],
+  '#2e323c':['#4e5563','#1a1b22','#efe4cc'],
+  '#dfd0b2':['#efe4cc','#a8906e','#1a1b22'],
+};
 const ANTON_ICON_SEED = {'АШАН':'swords','Дикси':'helm','Магнит':'shield','Пятёрочка':'crown','SPAR':'axe','Перекрёсток':'tower','METRO':'crest'};
 const ANTON_ICONS = ['swords','helm','shield','crown','axe','tower','crest','banner'];
 function normalizeTheme(t){ return (t==='anton'||t==='anton-iron'||t==='anton-codex'||t==='anton-forge')?'anton':'nastya'; }
@@ -138,10 +147,16 @@ const STRIP = 60;           // visible top strip of each stacked card
 let list = [], cur = null, els = new Map(), spread = 0, activeEnd = null;
 for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev,e=>{ if(activeEnd) setTimeout(()=>activeEnd&&activeEnd(e),0); },true);
 function antonMaxShift(){ const w=$('#stack').clientWidth||320; return Math.max(36, Math.round(w*0.17)); }
-function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(240, Math.round(w-36)):w; }
+function antonOpenW(){ return Math.min(310, Math.max(240, innerWidth-48)); }
+function cardW(){
+  if(!isAnton()) return $('#stack').clientWidth;
+  if(cur) return antonOpenW();
+  const room=innerWidth-20-12;
+  return Math.max(240, Math.min(326, room-36));
+}
 function cardH(){ return isAnton()?120:Math.round((($('.top').clientWidth||cardW()))/1.586); }
-function antonCardH(i){ return i===list.length-1?138:120; }
-function stackStrip(){ return isAnton()?54:STRIP; }
+function antonCardH(i){ return i===list.length-1?158:76; }
+function stackStrip(){ return isAnton()?68:STRIP; }
 function antonIcon(c){
   const name=String((c&&c.name)||'').trim();
   if(ANTON_ICON_SEED[name]) return ANTON_ICON_SEED[name];
@@ -156,10 +171,13 @@ function displayColor(c){
   return ANTON_SWATCH[hash(String((c&&c.id)||name||'x'))%ANTON_SWATCH.length];
 }
 function antonShift(i){
-  if(!isAnton() || list.length<2) return 0;
-  const maxIndent=Math.max(0, ($('#stack').clientWidth||0)-cardW());
-  const stepX=Math.min(12, maxIndent/Math.max(1, list.length-1));
-  return Math.round(Math.max(0, i)*stepX);
+  if(!isAnton()) return 0;
+  const st=$('#stack');
+  const stackLeft=st?st.getBoundingClientRect().left:0;
+  const maxLeft=Math.max(24, innerWidth-8-cardW());
+  const steps=Math.max(1, list.length-1);
+  const step=Math.min(12, Math.max(2, maxLeft-24)/steps);
+  return Math.round(24+Math.max(0, i)*step-stackLeft);
 }
 function hash(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
 function twinkles(id){ let h=hash(id), o='';
@@ -181,16 +199,28 @@ function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
   const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=32">`:'';
+  const rivets=isAnton()&&!has?'<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i>':'';
   const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:(isAnton()?`${anton}<div class="nline"><div class="nm">${name}</div>${tailOf(v)}</div>`:`${anton}<div class="nm">${name}</div>`);
-  return `${bg}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${isAnton()&&!has?'':tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
+  return `${bg}${rivets}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${isAnton()&&!has?'':tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
 }
 function mountCard(el, v){
   const has=!!(v.mode==='image' && v.url), color=v.color||PALETTE[0];
   el.style.background=isAnton() && !has ? color : grad(color);
-  if(isAnton() && !has) el.style.backgroundClip='border-box';
-  else if(el.style.getPropertyValue('background-clip')){
-    el.style.removeProperty('background-clip');
-    el.style.background=grad(color);
+  if(isAnton() && !has){
+    const tone=ANTON_TONE[String(color).toLowerCase()]||ANTON_TONE['#2e323c'];
+    el.style.setProperty('--card-bg', color);
+    el.style.setProperty('--card-bevel-hi', tone[0]);
+    el.style.setProperty('--card-bevel-lo', tone[1]);
+    el.style.color=tone[2];
+    el.style.backgroundClip='border-box';
+  } else {
+    el.style.removeProperty('--card-bg');
+    el.style.removeProperty('--card-bevel-hi');
+    el.style.removeProperty('--card-bevel-lo');
+    if(el.style.getPropertyValue('background-clip')){
+      el.style.removeProperty('background-clip');
+      el.style.background=grad(color);
+    }
   }
   el.classList.toggle('has-bg', has);
   el.classList.toggle('dark', has ? v.tone!=='dark' : isLight(color));
@@ -250,10 +280,10 @@ function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document
     const stTop=st.getBoundingClientRect().top;
     const peekTop=innerHeight-128;
     list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
-      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'112px':''; el.style.transform='translate3d(0,0,0)'; }
+      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'142px':''; const ox=isAnton()&&!land?Math.round((st.clientWidth-cardW())/2):0; el.style.transform=`translate3d(${ox}px,0,0)`; }
       else if(land || isAnton()){ el.style.opacity=0; el.style.visibility='hidden'; el.style.pointerEvents='none'; el.style.transform=`translate3d(0,${innerHeight+80}px,0)`; }
       else { resetCardChrome(el); el.style.width=''; const y=Math.round(peekTop-stTop+(i<iy?i:i-1)*10); el.style.transform=`translate3d(0,${y}px,0) scale(.94)`; } });
-    st.style.height=(isAnton()&&!land?112:H)+'px'; seatOpen(); return; }
+    st.style.height=(isAnton()&&!land?142:H)+'px'; seatOpen(); return; }
   document.body.classList.remove('land-open');
   list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
@@ -317,7 +347,7 @@ $('#search').addEventListener('input',render);
 $('#searchBtn').onclick=()=>{ document.body.classList.add('searching'); setTimeout(()=>$('#search').focus(),120); };
 $('#searchCancel').onclick=()=>{ document.body.classList.remove('searching'); $('#search').value=''; $('#search').blur(); render(); };
 $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.className='ctx';
-  m.innerHTML=`<button data-a="add">Добавить карту</button><button data-a="auto">Сортировать по частоте</button><button data-a="bsave">${isAnton()?'Резервная копия':'Сохранить копию'}</button><button data-a="bload">Восстановить из копии</button>`
+  m.innerHTML=(isAnton()?'<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i>':'')+`<button data-a="add">Добавить карту</button><button data-a="auto">Сортировать по частоте</button><button data-a="bsave">${isAnton()?'Резервная копия':'Сохранить копию'}</button><button data-a="bload">Восстановить из копии</button>`
     +`<div class="ctx-rule" role="separator"></div><div class="ctx-sec">Оформление</div>`
     +THEME_OPTS.map(([id,lab])=>`<button type="button" data-a="theme" data-theme="${id}" class="${PROFILE===id?'on':''}">${lab}${PROFILE===id?'<i class="ctx-check" aria-hidden="true"></i>':''}</button>`).join('');
   prepBackup();
@@ -349,7 +379,7 @@ function codeRoom(){
   }
   if(isAnton()){
     const panel=document.querySelector('#viewer:not(.hidden) .panel');
-    if(panel && panel.clientWidth>40) return Math.max(168, Math.round(panel.clientWidth*0.92));
+    if(panel && panel.clientWidth>40) return Math.max(168, Math.round(panel.clientWidth*0.86));
   }
   const card=document.querySelector('#stack .card.open')||document.querySelector('#stack .card');
   const w=card?card.getBoundingClientRect().width:Math.min(innerWidth-40,420);
@@ -367,9 +397,9 @@ function placeCanvas(canvas){
   canvas.style.width=(canvas.width/dpr)+'px'; canvas.style.height=(canvas.height/dpr)+'px';
   if(isAnton() && canvas.id==='vCode' && canvas.width>8){
     const panel=canvas.closest('.panel');
-    const room=panel?panel.clientWidth*0.84:0;
+    const room=panel?panel.clientWidth*0.86:0;
     const cssW=canvas.width/dpr, cssH=canvas.height/dpr;
-    if(room>cssW){ canvas.style.width=Math.round(room)+'px'; canvas.style.height=Math.round(cssH*(room/cssW))+'px'; }
+    if(room>cssW){ canvas.style.width=Math.round(panel.clientWidth*0.86)+'px'; canvas.style.height=Math.round(cssH*((panel.clientWidth*0.86)/cssW))+'px'; }
   }
 }
 function isLandscapeView(){ return innerWidth > innerHeight + 40; }
@@ -424,6 +454,7 @@ function seatOpen(){
   syncOpenHint();
   if(land){ seatOpenLand(v, el, st); return; }
   clearOpenCardBox(el);
+  if(isAnton() && !land){ el.style.width=antonOpenW()+'px'; el.style.height='142px'; }
   const gap=18, safe=safeBox();
   v.style.maxHeight='none'; v.style.overflowY='visible';
   const viewH=v.offsetHeight, cardHgt=el.offsetHeight, capLift=snowCapLift(el);
@@ -435,7 +466,8 @@ function seatOpen(){
   let groupTop=topBound+Math.max(0, Math.round((free-groupH)/2));
   if(groupTop+groupH>bottomBound) groupTop=Math.max(topBound, Math.round(bottomBound-groupH));
   const cardTop=Math.round(groupTop+capLift);
-  el.style.transform='translate3d(0,'+Math.round(cardTop-st.getBoundingClientRect().top)+'px,0)';
+  const ox=isAnton()?Math.round((st.clientWidth-el.offsetWidth)/2):0;
+  el.style.transform='translate3d('+ox+'px,'+Math.round(cardTop-st.getBoundingClientRect().top)+'px,0)';
   const r=el.getBoundingClientRect();
   const top=Math.round(r.bottom+gap);
   v.style.left=Math.round(r.left)+'px';
