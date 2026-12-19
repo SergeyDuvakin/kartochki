@@ -138,10 +138,10 @@ const STRIP = 60;           // visible top strip of each stacked card
 let list = [], cur = null, els = new Map(), spread = 0, activeEnd = null;
 for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev,e=>{ if(activeEnd) setTimeout(()=>activeEnd&&activeEnd(e),0); },true);
 function antonMaxShift(){ const w=$('#stack').clientWidth||320; return Math.max(36, Math.round(w*0.17)); }
-function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(200, Math.round(w*0.83)):w; }
+function cardW(){ const w=$('#stack').clientWidth; return isAnton()?Math.max(200, Math.round(w*0.88)):w; }
 function cardH(){ return isAnton()?120:Math.round((($('.top').clientWidth||cardW()))/1.586); }
 function antonCardH(i){ return i===list.length-1?138:120; }
-function stackStrip(){ return isAnton()?50:STRIP; }
+function stackStrip(){ return isAnton()?54:STRIP; }
 function antonIcon(c){
   const name=String((c&&c.name)||'').trim();
   if(ANTON_ICON_SEED[name]) return ANTON_ICON_SEED[name];
@@ -187,7 +187,7 @@ function faceHTML(v, has){
 function mountCard(el, v){
   const has=!!(v.mode==='image' && v.url), color=v.color||PALETTE[0];
   el.style.background=isAnton() && !has ? color : grad(color);
-  if(isAnton() && !has) el.style.backgroundClip='padding-box';
+  if(isAnton() && !has) el.style.backgroundClip='border-box';
   else if(el.style.getPropertyValue('background-clip')){
     el.style.removeProperty('background-clip');
     el.style.background=grad(color);
