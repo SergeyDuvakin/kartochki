@@ -1,5 +1,5 @@
 'use strict';
-const APP_V = 29;
+const APP_V = 30;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 function nyInSeason(date){ const m=date.getMonth(), d=date.getDate(); return (m===11 && d>=14) || (m===0 && d<=15); }
@@ -14,6 +14,16 @@ fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=
 const tg = window.Telegram && Telegram.WebApp;
 const inTG = !!(tg && tg.initData);
 if (tg) { tg.ready(); tg.expand(); try{ if(tg.isVersionAtLeast&&tg.isVersionAtLeast('7.7')&&tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }catch(e){} try{tg.setHeaderColor('#fff0f6');tg.setBackgroundColor('#fff0f6');}catch(e){} }
+function lockPortrait(){
+  try{ if(tg && typeof tg.lockOrientation==='function') tg.lockOrientation(); }catch(e){}
+  try{
+    const orient=screen.orientation, lock=orient && orient.lock;
+    if(typeof lock==='function'){ const p=lock.call(orient,'portrait'); if(p && typeof p.catch==='function') p.catch(()=>{}); }
+  }catch(e){}
+}
+lockPortrait();
+addEventListener('pointerdown', lockPortrait, {once:true, passive:true});
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) lockPortrait(); });
 const $ = s => document.querySelector(s);
 const SHOPS = [
  ['АШАН','#9fd3c7'],['Пятёрочка','#f4a9a8'],['Магнит','#f2b5b8'],['Перекрёсток','#a9cfb0'],['Дикси','#f8c99b'],
@@ -114,16 +124,16 @@ function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=29" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=30" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=29">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=30">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=29`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=30`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
@@ -183,12 +193,34 @@ function layout(){ const H=cardH(), st=$('#stack'); document.documentElement.sty
       el.style.opacity = 1;
       el.style.transform = c.id===cur.id ? 'translate3d(0,0,0)' : `translate3d(0,${bottom + (i<iy?i:i-1)*10}px,0) scale(.94)`; });
     st.style.height=H+'px'; seatOpen(); return; }
-  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.opacity=1; if(el.classList.contains('dragging')) return;
+  document.body.classList.remove('land-open');
+  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.opacity=1; el.style.width=el.style.height=''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
     el.style.transform=`translate3d(0,${i*STRIP + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0)}px,0)`; });
   st.style.height = list.length ? ((list.length-1)*STRIP+H)+'px' : '0';
 }
-addEventListener('resize',layout); if(tg&&tg.onEvent) tg.onEvent('viewportChanged',()=>layout());
+function syncViewport(){
+  layout();
+  if(cur){ drawCode($('#vCode'), cur); seatOpen(); }
+  try{ const look=$('#look'); if(look && !look.classList.contains('hidden') && lookMode==='open') paintLook(); }catch(e){}
+  try{ if(!$('#crop').classList.contains('hidden')) layoutCropFrame(); }catch(e){}
+}
+let viewT=0, viewT2=0, viewT3=0;
+function scheduleViewport(){
+  syncViewport();
+  requestAnimationFrame(syncViewport);
+  clearTimeout(viewT); clearTimeout(viewT2); clearTimeout(viewT3);
+  viewT=setTimeout(syncViewport, 80);
+  viewT2=setTimeout(syncViewport, 280);
+  viewT3=setTimeout(syncViewport, 560);
+}
+addEventListener('resize', scheduleViewport);
+addEventListener('orientationchange', scheduleViewport);
+if(window.visualViewport){
+  visualViewport.addEventListener('resize', scheduleViewport);
+  visualViewport.addEventListener('scroll', ()=>{ if(cur) seatOpen(); });
+}
+if(tg&&tg.onEvent) tg.onEvent('viewportChanged', scheduleViewport);
 function bindCard(el){ let t, sx, sy, drag=false, held=false, startIdx;
   el.addEventListener('touchmove',e=>{ if(held||cur) e.preventDefault(); },{passive:false});
   el.addEventListener('pointerdown',e=>{ if(cur) return; held=false; drag=false; sx=e.clientX; sy=e.clientY; 
@@ -234,6 +266,10 @@ const CODE_QUIET={qrcode:8,datamatrix:2,azteccode:2,ean13:11,ean8:7,upca:9,code1
 const CODE_MATRIX={qrcode:1,datamatrix:1,azteccode:1};
 function bcidOf(format){ return (FORMATS.find(f=>f[0]===format)||[0,'code128'])[1]; }
 function codeRoom(){
+  if(isLandscapeView()){
+    const panel=document.querySelector('#viewer:not(.hidden) .panel');
+    if(panel && panel.clientWidth>40) return Math.max(168, Math.round(panel.clientWidth-32));
+  }
   const card=document.querySelector('#stack .card.open')||document.querySelector('#stack .card');
   const w=card?card.getBoundingClientRect().width:Math.min(innerWidth-40,420);
   return Math.max(168, Math.round(w-8*2-16*2));
@@ -249,9 +285,35 @@ function placeCanvas(canvas){
   const dpr=Math.max(1, Math.round(devicePixelRatio||1));
   canvas.style.width=(canvas.width/dpr)+'px'; canvas.style.height=(canvas.height/dpr)+'px';
 }
+function isLandscapeView(){ return innerWidth > innerHeight + 40; }
+function clearOpenCardBox(el){ if(!el) return; el.style.width=''; el.style.height=''; }
+function seatOpenLand(v, el, st){
+  const padX=16, padY=10, gap=16;
+  const cardW=Math.min(400, Math.max(196, Math.round(innerWidth*0.42)));
+  const cardHgt=Math.round(cardW/1.586);
+  el.style.width=cardW+'px'; el.style.height=cardHgt+'px';
+  const top=Math.max(padY, Math.round((innerHeight-cardHgt)/2));
+  const left=padX;
+  const stR=st.getBoundingClientRect();
+  el.style.transform='translate3d('+Math.round(left-stR.left)+'px,'+Math.round(top-stR.top)+'px,0)';
+  const viewLeft=left+cardW+gap;
+  v.style.left=viewLeft+'px';
+  v.style.width=Math.max(168, innerWidth-padX-viewLeft)+'px';
+  v.style.right='auto'; v.style.maxWidth='none';
+  v.style.maxHeight='none'; v.style.overflowY='visible';
+  const viewH=v.offsetHeight;
+  const vTop=Math.max(padY, Math.round((innerHeight-Math.min(viewH, innerHeight-padY*2))/2));
+  v.style.top=vTop+'px';
+  const room=innerHeight-vTop-8;
+  if(viewH>room+1){ v.style.maxHeight=Math.max(140,room)+'px'; v.style.overflowY='auto'; }
+}
 function seatOpen(){
   const v=$('#viewer'), el=document.querySelector('#stack .card.open'), st=$('#stack');
   if(!v||v.classList.contains('hidden')||!el||!st) return;
+  const land=isLandscapeView();
+  document.body.classList.toggle('land-open', land);
+  if(land){ seatOpenLand(v, el, st); return; }
+  clearOpenCardBox(el);
   const gap=18;
   v.style.maxHeight='none'; v.style.overflowY='visible';
   const viewH=v.offsetHeight, cardHgt=el.offsetHeight;
@@ -329,8 +391,10 @@ function openCard(c){ cur=c; openedAt=Date.now(); haptic('light'); closeCtx();
   drawCode($('#vCode'),c); const n=prettyNum(c); $('#vNum').textContent=n; $('#numRow').classList.toggle('hidden',!n);
   $('#numRow').classList.toggle('long', String(c.display||c.number||'').replace(/\s/g,'').length>18);
   const v=$('#viewer'); v.classList.remove('hidden'); seatOpen();
+  drawCode($('#vCode'),c); seatOpen();
   c.uses=(c.uses||0)+1; c.last=Date.now(); save(c).catch(()=>{}); try{ localStorage.setItem('mirror',JSON.stringify(cards)); }catch(e){} setBright(true); try{tg&&tg.BackButton.show();}catch(e){} }
-function closeViewer(){ if(!cur) return; cur=null; clearTimeout(retryT); document.body.classList.remove('is-open');
+function closeViewer(){ if(!cur) return; cur=null; clearTimeout(retryT); document.body.classList.remove('is-open'); document.body.classList.remove('land-open');
+  document.querySelectorAll('#stack .card').forEach(clearOpenCardBox);
   const v=$('#viewer'); v.classList.add('hidden'); v.style.top=v.style.left=v.style.width=v.style.maxHeight=v.style.maxWidth=v.style.right='';
   setBright(false); syncBack(); layout(); }
 function setBright(on){ try{ if(tg && tg.isVersionAtLeast('8.0') && tg.setBrightness) tg.setBrightness(on?1:-1); }catch(e){} }
@@ -809,7 +873,6 @@ $('#art .backdrop').onclick=()=>requestCloseArt();
 $('#cropCancel').onclick=()=>cancelCrop();
 $('#cropReset').onclick=()=>{ cropNow=clampCrop({s:1,x:0.5,y:0.5}, cropDim.w, cropDim.h); syncCrop(); };
 $('#cropDone').onclick=()=>doneCrop();
-addEventListener('resize', ()=>{ try{ if(!$('#crop').classList.contains('hidden')) layoutCropFrame(); }catch(e){} });
 $('#edCancel').onclick=()=>requestCloseEditor();
 $('#editor .backdrop').onclick=()=>requestCloseEditor();
 function releaseDraftURL(){
