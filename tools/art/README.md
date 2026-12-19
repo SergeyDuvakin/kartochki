@@ -1,6 +1,6 @@
 # Арт «Праздник» и «Антон»
 
-`palette.hex` — цвета новогодней темы. `anton-palette.hex` — цвета средневековых тем Антона.
+`palette.hex` — цвета новогодней темы. `anton-palette.hex` — цвета темы «Антон».
 
 ```bash
 node tools/art/build-ny.mjs           # пересобрать SVG и theme/palette.js

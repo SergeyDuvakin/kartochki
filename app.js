@@ -3,16 +3,13 @@ const APP_V = 32;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 const THEME_KEY = 'kartochki_profile_theme';
-const THEME_OK = ['nastya','anton-iron','anton-codex','anton-forge'];
-const THEME_META = { nastya:'#fbf7f8', 'anton-iron':'#16141C', 'anton-codex':'#5A3921', 'anton-forge':'#14182A' };
-const THEME_TG = { nastya:'#fff0f6', 'anton-iron':'#16141C', 'anton-codex':'#5A3921', 'anton-forge':'#14182A' };
-const THEME_OPTS = [['nastya','Настя'],['anton-iron','Антон · Цитадель'],['anton-codex','Антон · Таверна'],['anton-forge','Антон · Турнир']];
-const CARD_FILL = {
-  'anton-iron': ['#B4232C','#1E4FA3','#1F8A4C','#C46A22','#7A3FA0','#3D4C63'],
-  'anton-codex': ['#F3E2C0','#B4232C','#1E4FA3','#1F8A4C','#C46A22','#7A3FA0'],
-  'anton-forge': ['#B4232C','#1E4FA3','#1F8A4C','#C46A22','#7A3FA0','#3D4C63']
-};
-function readTheme(){ try{ const t=localStorage.getItem(THEME_KEY); return THEME_OK.includes(t)?t:'nastya'; }catch(e){ return 'nastya'; } }
+const THEME_OK = ['nastya','anton'];
+const THEME_META = { nastya:'#fbf7f8', anton:'#1b191d' };
+const THEME_TG = { nastya:'#fff0f6', anton:'#1b191d' };
+const THEME_OPTS = [['nastya','Настя'],['anton','Антон']];
+const CARD_FILL = ['#e5d2ab','#7c3531','#344f3c','#384a68','#66452a','#4b4e54'];
+function normalizeTheme(t){ return (t==='anton'||t==='anton-iron'||t==='anton-codex'||t==='anton-forge')?'anton':'nastya'; }
+function readTheme(){ try{ const raw=localStorage.getItem(THEME_KEY); const t=normalizeTheme(raw); if(raw && raw!==t) localStorage.setItem(THEME_KEY, t); return t; }catch(e){ return 'nastya'; } }
 let PROFILE = readTheme();
 function isAnton(){ return PROFILE!=='nastya'; }
 function nyInSeason(date){ const m=date.getMonth(), d=date.getDate(); return (m===11 && d>=14) || (m===0 && d<=15); }
@@ -164,7 +161,7 @@ function faceHTML(v, has){
 }
 function displayColor(c){
   if(!isAnton()) return (c && c.color) || PALETTE[0];
-  const pal=CARD_FILL[PROFILE]||CARD_FILL['anton-iron'];
+  const pal=CARD_FILL;
   const order=sorted();
   const i=order.findIndex(x=>x.id===(c&&c.id));
   return pal[(i<0?hash((c && (c.name||c.id)) || 'x'):i) % pal.length];
@@ -1074,13 +1071,13 @@ function mountDecor(){
     document.querySelectorAll('.sheet').forEach(sh=>{ const f=document.createElement('div'); f.className='fx-local'; f.setAttribute('aria-hidden','true'); sh.prepend(f); bubbles(f,4,true); }); }
 }
 function setProfileTheme(next){
-  const t=THEME_OK.includes(next)?next:'nastya';
+  const t=normalizeTheme(next);
   PROFILE=t;
   try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
   const root=document.documentElement;
   root.setAttribute('data-user-theme', t);
   if(t==='nastya'){ root.style.background=''; root.style.colorScheme=''; }
-  else { root.style.background=t==='anton-codex'?'#6B4423':THEME_META[t]; root.style.colorScheme=t==='anton-codex'?'light':'dark'; }
+  else { root.style.background=THEME_META.anton; root.style.colorScheme='dark'; }
   paintChrome();
   const want=nyOn();
   if(want!==NY){ NY=want; if(window.__app&&window.__app.ny) window.__app.ny.on=NY; }

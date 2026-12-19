@@ -11,15 +11,20 @@
 <script>
 /* Profile theme + «Праздник» before first paint. Anton themes skip the holiday class so pink/snow never flash. */
 (function(){try{
-  var ok={nastya:1,'anton-iron':1,'anton-codex':1,'anton-forge':1};
   var t='nastya';
-  try{var s=localStorage.getItem('kartochki_profile_theme');if(ok[s])t=s;}catch(e){}
+  try{
+    var s=localStorage.getItem('kartochki_profile_theme');
+    if(s==='anton'||s==='anton-iron'||s==='anton-codex'||s==='anton-forge'){
+      t='anton';
+      if(s!=='anton') localStorage.setItem('kartochki_profile_theme','anton');
+    }
+  }catch(e){}
   var root=document.documentElement;
   root.setAttribute('data-user-theme',t);
-  var colors={nastya:'#fbf7f8','anton-iron':'#16141C','anton-codex':'#5A3921','anton-forge':'#14182A'};
+  var colors={nastya:'#fbf7f8',anton:'#1b191d'};
   var meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.setAttribute('content',colors[t]);
-  if(t!=='nastya'){root.style.background=t==='anton-codex'?'#6B4423':colors[t];root.style.colorScheme=t==='anton-codex'?'light':'dark';}
+  if(t==='anton'){root.style.background='#1b191d';root.style.colorScheme='dark';}
   var d=new Date(),m=d.getMonth(),n=d.getDate();
   if(t==='nastya'&&((m===11&&n>=14)||(m===0&&n<=15)))root.classList.add('ny');
 }catch(e){}})();
@@ -57,7 +62,7 @@
 <div id="scroller" class="scroller"><div class="inner">
 <header class="top">
   <div class="titlebar">
-    <h1><i class="mark mark-iron" aria-hidden="true"></i><i class="mark mark-codex" aria-hidden="true"></i><i class="mark mark-forge" aria-hidden="true"></i>Карточки</h1>
+    <h1><i class="mark" aria-hidden="true"></i>Карточки</h1>
     <div class="tools">
       <button id="addBtn" class="pill one" aria-label="Добавить карту"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
       <div class="pill two">
@@ -66,13 +71,6 @@
       </div>
     </div>
   </div>
-  <div class="anton-decor" aria-hidden="true">
-    <span class="torch torch-l"></span>
-    <span class="torch torch-r"></span>
-    <i class="sign-banner"></i>
-    <i class="pennants"></i>
-  </div>
-  <div class="battlements" aria-hidden="true"></div>
   <div class="garland"><img class="g-bright" alt="" src="assets/ny/garland-wire.svg?v=32"><img class="g-dim" alt="" src="assets/ny/garland-wire.svg?v=32"></div>
   <div id="ny-salute" aria-hidden="true"></div>
   <div id="searchBar" class="searchbar">

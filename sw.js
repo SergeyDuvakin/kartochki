@@ -12,14 +12,8 @@ const SHELL = ['./', 'index.html', 'style.css?v=32', 'app.js?v=32', 'theme/palet
   'assets/ny/sparkle-white.svg?v=32', 'assets/ny/sparkle-gold.svg?v=32',
   'assets/fonts/pixelify-sans-cyrillic.woff2', 'assets/fonts/pixelify-sans-latin.woff2',
   'assets/fonts/tektur-cyrillic.woff2', 'assets/fonts/tektur-latin.woff2',
-  'assets/anton/frame-iron.svg?v=32', 'assets/anton/frame-oak.svg?v=32', 'assets/anton/frame-gold.svg?v=32',
-  'assets/anton/helmet.svg?v=32', 'assets/anton/swords.svg?v=32', 'assets/anton/royal-shield.svg?v=32',
-  'assets/anton/torch-a.svg?v=32', 'assets/anton/torch-b.svg?v=32', 'assets/anton/banner.svg?v=32',
-  'assets/anton/pennants.svg?v=32', 'assets/anton/seal.svg?v=32', 'assets/anton/roller.svg?v=32',
-  'assets/anton/crest.svg?v=32',   'assets/anton/icon-plus.svg?v=32', 'assets/anton/icon-search.svg?v=32',
-  'assets/anton/icon-more.svg?v=32', 'assets/anton/icon-plus-dark.svg?v=32', 'assets/anton/icon-search-dark.svg?v=32',
-  'assets/anton/icon-more-dark.svg?v=32', 'assets/anton/stone.svg?v=32', 'assets/anton/oak.svg?v=32',
-  'assets/anton/tapestry.svg?v=32', 'assets/anton/battlement.svg?v=32'];
+  'assets/anton/stone.svg?v=32', 'assets/anton/banner.svg?v=32', 'assets/anton/gem.svg?v=32',
+  'assets/anton/icon-plus.svg?v=32', 'assets/anton/icon-search.svg?v=32', 'assets/anton/icon-more.svg?v=32'];
 const LAZY = ['vendor/zxing-wasm-2.2.4-full.js', 'vendor/zxing_full.wasm']; // scanner: cached in background, not required to install
 
 self.addEventListener('install', e => {
