@@ -147,16 +147,19 @@ const STRIP = 60;           // visible top strip of each stacked card
 let list = [], cur = null, els = new Map(), spread = 0, activeEnd = null;
 for(const ev of ['pointerup','pointercancel']) document.addEventListener(ev,e=>{ if(activeEnd) setTimeout(()=>activeEnd&&activeEnd(e),0); },true);
 function antonMaxShift(){ const w=$('#stack').clientWidth||320; return Math.max(36, Math.round(w*0.17)); }
-function antonOpenW(){ return Math.min(310, Math.max(240, innerWidth-48)); }
+function antonOpenW(){ return Math.min(300, Math.max(240, innerWidth-48)); }
+function antonStackW(){
+  const shiftMax=26+6*13;
+  return Math.max(200, Math.min(268, innerWidth-18-shiftMax));
+}
 function cardW(){
   if(!isAnton()) return $('#stack').clientWidth;
   if(cur) return antonOpenW();
-  const room=innerWidth-20-12;
-  return Math.max(240, Math.min(326, room-36));
+  return antonStackW();
 }
-function cardH(){ return isAnton()?120:Math.round((($('.top').clientWidth||cardW()))/1.586); }
-function antonCardH(i){ return i===list.length-1?158:76; }
-function stackStrip(){ return isAnton()?68:STRIP; }
+function cardH(){ return isAnton()?154:Math.round((($('.top').clientWidth||cardW()))/1.586); }
+function antonCardH(i){ return 154; }
+function stackStrip(){ return isAnton()?66:STRIP; }
 function antonIcon(c){
   const name=String((c&&c.name)||'').trim();
   if(ANTON_ICON_SEED[name]) return ANTON_ICON_SEED[name];
@@ -174,10 +177,9 @@ function antonShift(i){
   if(!isAnton()) return 0;
   const st=$('#stack');
   const stackLeft=st?st.getBoundingClientRect().left:0;
-  const maxLeft=Math.max(24, innerWidth-8-cardW());
-  const steps=Math.max(1, list.length-1);
-  const step=Math.min(12, Math.max(2, maxLeft-24)/steps);
-  return Math.round(24+Math.max(0, i)*step-stackLeft);
+  const left=26+Math.min(Math.max(0, i), 6)*13;
+  const maxLeft=Math.max(8, innerWidth-8-cardW());
+  return Math.round(Math.min(left, maxLeft)-stackLeft);
 }
 function hash(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
 function twinkles(id){ let h=hash(id), o='';
@@ -280,12 +282,12 @@ function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document
     const stTop=st.getBoundingClientRect().top;
     const peekTop=innerHeight-128;
     list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
-      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'142px':''; const ox=isAnton()&&!land?Math.round((st.clientWidth-cardW())/2):0; el.style.transform=`translate3d(${ox}px,0,0)`; }
+      if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'144px':''; const ox=isAnton()&&!land?Math.round((st.clientWidth-cardW())/2):0; el.style.transform=`translate3d(${ox}px,0,0)`; }
       else if(land || isAnton()){ el.style.opacity=0; el.style.visibility='hidden'; el.style.pointerEvents='none'; el.style.transform=`translate3d(0,${innerHeight+80}px,0)`; }
       else { resetCardChrome(el); el.style.width=''; const y=Math.round(peekTop-stTop+(i<iy?i:i-1)*10); el.style.transform=`translate3d(0,${y}px,0) scale(.94)`; } });
-    st.style.height=(isAnton()&&!land?142:H)+'px'; seatOpen(); return; }
+    st.style.height=(isAnton()&&!land?144:H)+'px'; seatOpen(); return; }
   document.body.classList.remove('land-open');
-  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
+  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.setProperty('--idx', String(i)); resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
     const x=isAnton()?antonShift(i):0;
     el.style.transform=`translate3d(${x}px,${i*strip + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0)}px,0)`; });
@@ -351,7 +353,9 @@ $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.
     +`<div class="ctx-rule" role="separator"></div><div class="ctx-sec">Оформление</div>`
     +THEME_OPTS.map(([id,lab])=>`<button type="button" data-a="theme" data-theme="${id}" class="${PROFILE===id?'on':''}">${lab}${PROFILE===id?'<i class="ctx-check" aria-hidden="true"></i>':''}</button>`).join('');
   prepBackup();
-  const r=e.currentTarget.getBoundingClientRect(); m.style.left='auto'; m.style.right=Math.max(8, innerWidth-r.right)+'px'; m.style.top=(r.bottom+8)+'px'; m.style.transformOrigin='top right';
+  const r=e.currentTarget.getBoundingClientRect(); m.style.left='auto'; m.style.transformOrigin='top right';
+  if(isAnton()){ m.style.right='12px'; m.style.top='110px'; }
+  else { m.style.right=Math.max(8, innerWidth-r.right)+'px'; m.style.top=(r.bottom+8)+'px'; }
   m.onclick=ev=>{ const b=ev.target.closest('button'); if(!b) return; const a=b.dataset.a;
     if(a==='theme'){ setProfileTheme(b.dataset.theme); closeCtx(); return; }
     closeCtx(); if(a==='add') $('#addBtn').click(); if(a==='auto'){ localStorage.removeItem('manualOrder'); render(); toast('Частые карты — наверху'); offerBackup(); } if(a==='bsave') saveBackup(); if(a==='bload') $('#restoreIn').click(); };
@@ -379,7 +383,7 @@ function codeRoom(){
   }
   if(isAnton()){
     const panel=document.querySelector('#viewer:not(.hidden) .panel');
-    if(panel && panel.clientWidth>40) return Math.max(168, Math.round(panel.clientWidth*0.86));
+    if(panel && panel.clientWidth>40) return Math.max(168, Math.round(panel.clientWidth*0.88));
   }
   const card=document.querySelector('#stack .card.open')||document.querySelector('#stack .card');
   const w=card?card.getBoundingClientRect().width:Math.min(innerWidth-40,420);
@@ -395,11 +399,14 @@ function codeOpts(bcid,text,scale,barH){
 function placeCanvas(canvas){
   const dpr=Math.max(1, Math.round(devicePixelRatio||1));
   canvas.style.width=(canvas.width/dpr)+'px'; canvas.style.height=(canvas.height/dpr)+'px';
-  if(isAnton() && canvas.id==='vCode' && canvas.width>8){
+  if(isAnton() && canvas.id==='vCode' && canvas.width>8 && !isLandscapeView()){
     const panel=canvas.closest('.panel');
-    const room=panel?panel.clientWidth*0.86:0;
+    const pass=canvas.closest('.pass');
+    const outer=pass?pass.getBoundingClientRect().width:0;
+    const inner=panel?panel.clientWidth-8:0;
+    const room=Math.min(outer*0.88||inner, inner||outer*0.88);
     const cssW=canvas.width/dpr, cssH=canvas.height/dpr;
-    if(room>cssW){ canvas.style.width=Math.round(panel.clientWidth*0.86)+'px'; canvas.style.height=Math.round(cssH*((panel.clientWidth*0.86)/cssW))+'px'; }
+    if(room>8 && cssH < cssW*0.72){ canvas.style.width=Math.round(room)+'px'; canvas.style.height='136px'; }
   }
 }
 function isLandscapeView(){ return innerWidth > innerHeight + 40; }
@@ -454,7 +461,7 @@ function seatOpen(){
   syncOpenHint();
   if(land){ seatOpenLand(v, el, st); return; }
   clearOpenCardBox(el);
-  if(isAnton() && !land){ el.style.width=antonOpenW()+'px'; el.style.height='142px'; }
+  if(isAnton() && !land){ el.style.width=antonOpenW()+'px'; el.style.height='144px'; }
   const gap=18, safe=safeBox();
   v.style.maxHeight='none'; v.style.overflowY='visible';
   const viewH=v.offsetHeight, cardHgt=el.offsetHeight, capLift=snowCapLift(el);

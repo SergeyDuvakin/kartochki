@@ -500,7 +500,7 @@ html[data-user-theme="anton"] .anton-close::after{
 html[data-user-theme="anton"] #addBtn::after{background-image:url("assets/anton/sprites/icon_plus.png?v=32")}
 html[data-user-theme="anton"] #searchBtn::after{background-image:url("assets/anton/sprites/icon_search.png?v=32")}
 html[data-user-theme="anton"] #moreBtn::after{background-image:url("assets/anton/sprites/icon_dots.png?v=32")}
-html[data-user-theme="anton"] .anton-close::after{background-image:url("assets/anton/sprites/icon_close.png?v=32");background-size:24px 24px}
+html[data-user-theme="anton"] .anton-close::after{background-image:url("assets/anton/sprites/icon_close.png?v=32");background-size:22px 22px}
 html[data-user-theme="anton"] .pill:active,
 html[data-user-theme="anton"] .pill.one:active,
 html[data-user-theme="anton"] .pill.two button:active{transform:translateY(2px)}
@@ -513,18 +513,20 @@ html[data-user-theme="anton"] #moreBtn{background-image:none}
 html[data-user-theme="anton"] .stack{margin-top:8px}
 html[data-user-theme="anton"] .card,
 html[data-user-theme="anton"] .stack .card{
-  overflow:visible;border-radius:6px;padding:8px 12px;color:var(--card-fg, #efe4cc);
+  overflow:visible;border-radius:0;padding:8px 10px;color:var(--card-fg, #efe4cc);
   border:2px solid #121116;border-image:none;
   background:var(--card-bg, #2e323c);background-clip:border-box;
   image-rendering:pixelated;
   box-shadow:
-    inset 3px 3px 0 0 var(--card-bevel-hi, #4e5563),
-    inset -3px -3px 0 0 var(--card-bevel-lo, #1a1b22),
-    0 6px 0 0 rgba(18,17,22,.72),
-    0 10px 14px rgba(0,0,0,.55);
+    inset 3px 3px 0 var(--card-bevel-hi, #4e5563),
+    inset -3px -3px 0 var(--card-bevel-lo, #1a1b22),
+    0 -4px 10px rgba(0,0,0,0.55),
+    0 6px 0 rgba(12,11,16,0.75);
   filter:none;
-  clip-path:polygon(4px 0, calc(100% - 4px) 0, 100% 4px, 100% calc(100% - 4px), calc(100% - 4px) 100%, 4px 100%, 0 calc(100% - 4px), 0 4px);
+  clip-path:polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
 }
+html[data-user-theme="anton"] .stack .card{margin-bottom:-88px}
+html[data-user-theme="anton"] .stack .card:last-child{margin-bottom:0}
 html[data-user-theme="anton"] .rivet{
   display:block;position:absolute;width:14px;height:14px;z-index:6;pointer-events:none;
   background:url("assets/anton/sprites/rivet_gold.png?v=32") center/14px 14px no-repeat;
@@ -535,49 +537,55 @@ html[data-user-theme="anton"] .rivet.tr{top:7px;right:7px}
 html[data-user-theme="anton"] .rivet.bl{bottom:7px;left:7px}
 html[data-user-theme="anton"] .rivet.br{bottom:7px;right:7px}
 html[data-user-theme="anton"] .nline{
-  display:flex;align-items:center;gap:6px;margin-left:46px;min-width:0;height:38px;
+  display:flex;align-items:center;gap:6px;margin-left:58px;min-width:0;height:34px;
   position:relative;top:8px;
 }
-html[data-user-theme="anton"] .card.open .nline{margin-left:78px;height:56px;top:28px}
 html[data-user-theme="anton"] .card::before,
 html[data-user-theme="anton"] .card::after{display:none}
 html[data-user-theme="anton"] .card:not(.dragging):active{filter:brightness(.96)}
 html[data-user-theme="anton"] .kicon{
-  display:block;position:absolute;left:18px;top:16px;width:38px;height:38px;z-index:4;
+  display:block;position:absolute;left:26px;top:16px;width:34px;height:34px;z-index:4;
   image-rendering:pixelated;object-fit:contain;
 }
 html[data-user-theme="anton"] .stack .card .nm{
-  display:block;margin:0;min-width:0;flex:0 1 auto;
-  font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:600;font-size:20px;line-height:38px;
-  letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:clip;
+  display:block;margin:0;min-width:0;flex:0 0 auto;
+  font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:700;font-size:16px;line-height:34px;
+  letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:clip;
 }
 html[data-user-theme="anton"] .stack .card .tail{
   position:static;display:block;margin:0;right:auto;top:auto;flex:none;
-  opacity:1;letter-spacing:.01em;font-size:18px;font-weight:600;line-height:38px;
+  opacity:1;letter-spacing:0;font-size:16px;font-weight:700;line-height:34px;white-space:nowrap;
 }
 html[data-user-theme="anton"] .stack .card:not(:last-child):not(.open) .fmt{display:none}
+html[data-user-theme="anton"] .stack .card:not(:last-child):not(.open) .rivet.bl,
+html[data-user-theme="anton"] .stack .card:not(:last-child):not(.open) .rivet.br{display:none}
 html[data-user-theme="anton"] .stack .card:last-child .kicon{
-  left:auto;right:26px;top:12px;width:44px;height:44px;
+  left:auto;right:24px;top:10px;width:42px;height:42px;
 }
 html[data-user-theme="anton"] .stack .card:last-child .nline{
-  margin-left:24px;padding-top:58px;height:auto;top:0;
+  margin-left:24px;padding-top:62px;height:auto;top:0;
 }
 html[data-user-theme="anton"] .stack .card:last-child .nm,
 html[data-user-theme="anton"] .stack .card:last-child .tail{
-  font-size:25px;line-height:32px;font-weight:600;
+  font-size:22px;line-height:28px;font-weight:700;letter-spacing:0;
 }
 html[data-user-theme="anton"] .stack .card:last-child .fmt{
-  display:block;left:28px;bottom:10px;font-size:16px;font-weight:600;
+  display:block;left:28px;bottom:12px;font-size:15px;font-weight:700;
 }
-html[data-user-theme="anton"] .card.open{
-  padding:0 16px;height:142px;
+html[data-user-theme="anton"] .stack .card.open{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;height:144px;width:300px;gap:8px;
 }
-html[data-user-theme="anton"] .card.open .nm{
-  display:block;margin:0;max-width:none;font-size:21px;line-height:56px;font-weight:600;
-  white-space:nowrap;overflow:hidden;
+html[data-user-theme="anton"] .stack .card.open .nm{
+  display:block;margin:0;max-width:none;font-size:22px;line-height:28px;font-weight:700;
+  white-space:nowrap;overflow:hidden;letter-spacing:0;
 }
-html[data-user-theme="anton"] .card.open .kicon{top:42px;left:16px;width:56px;height:56px}
-html[data-user-theme="anton"] .card.open .nline{align-items:center}
+html[data-user-theme="anton"] .stack .card.open .kicon{
+  position:static;left:auto;right:auto;top:auto;width:54px;height:54px;flex:none;
+}
+html[data-user-theme="anton"] .stack .card.open .nline{
+  margin:0;height:auto;top:0;padding:0;flex:1 1 auto;justify-content:flex-start;min-width:0;
+}
 html[data-user-theme="anton"] .card .fmt,
 html[data-user-theme="anton"] .card .tail,
 html[data-user-theme="anton"] .numrow .copy{
@@ -589,9 +597,9 @@ html[data-user-theme="anton"] .stack .card .fmt{
 }
 html[data-user-theme="anton"] .card.open .tail{display:none}
 html[data-user-theme="anton"] .card.mini .tail{display:none}
-html[data-user-theme="anton"] .card.open .fmt{
-  left:auto;right:8px;top:50%;bottom:auto;padding:4px 8px;font-size:15px;font-weight:600;
-  transform:translateY(-50%);
+html[data-user-theme="anton"] .stack .card.open .fmt{
+  position:static;left:auto;right:auto;top:auto;bottom:auto;padding:7px 8px;font-size:15px;font-weight:700;
+  transform:none;flex:none;
   min-width:0;line-height:18px;
   border:2px solid #121116;border-image:none;background:#5e4228;
   box-shadow:inset 2px 2px 0 #9e7647, inset -2px -2px 0 #47311e;
@@ -612,8 +620,8 @@ html[data-user-theme="anton"] body.is-open .stack .card:not(.open){
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
 html[data-user-theme="anton"] .anton-close{
-  display:block;position:fixed;top:calc(var(--st) + 14px);right:calc(var(--sr) + 14px);z-index:170;
-  width:44px;height:44px;border:16px solid transparent;
+  display:block;position:fixed;top:16px;right:14px;z-index:170;
+  width:46px;height:48px;border:16px solid transparent;
   border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px;
   background:transparent;image-rendering:pixelated;
 }
@@ -622,16 +630,22 @@ html[data-user-theme="anton"] .pass{
   border-image:url("assets/anton/sprites/frame_barcode.png?v=32") 12 fill / 24px;
   image-rendering:pixelated;box-shadow:none;
 }
+html[data-user-theme="anton"] body.is-open:not(.land-open) .pass{
+  width:300px;height:220px;box-sizing:border-box;
+}
 html[data-user-theme="anton"] .panel,
 html[data-user-theme="anton"] .lookpanel{
   background:#FFFFFF!important;border-radius:0;color:#000;box-shadow:none;padding:8px 8px 6px;margin:0;
 }
+html[data-user-theme="anton"] body.is-open:not(.land-open) .panel{
+  height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px 6px;
+}
 html[data-user-theme="anton"] .codebox{padding:0}
 html[data-user-theme="anton"] .codebox canvas{background:#FFFFFF}
-html[data-user-theme="anton"] .numrow{margin-top:6px}
+html[data-user-theme="anton"] .numrow{margin-top:8px}
 html[data-user-theme="anton"] .numrow .copy,
 html[data-user-theme="anton"] .numrow .copy span{
-  color:#121116;font-size:20px;font-weight:600;letter-spacing:.08em;
+  color:#121116;font-size:20px;font-weight:700;letter-spacing:.08em;
 }
 html[data-user-theme="anton"] .numrow .copy svg{color:#000000}
 html[data-user-theme="anton"] .numrow .copy svg{display:none}
@@ -640,14 +654,15 @@ html[data-user-theme="anton"] .hint,
 html[data-user-theme="anton"] .empty{color:#c9b28e}
 html[data-user-theme="anton"] .empty b{color:#efe4cc}
 html[data-user-theme="anton"] .viewer .hint{display:none}
-html[data-user-theme="anton"] .actions{display:flex;justify-content:stretch;gap:12px;margin-top:12px;width:100%}
+html[data-user-theme="anton"] .actions{display:flex;justify-content:stretch;gap:14px;margin-top:12px;width:100%}
+html[data-user-theme="anton"] body.is-open:not(.land-open) .actions{width:300px}
 html[data-user-theme="anton"] .text{
   min-height:52px;height:52px;padding:0 16px;border-radius:0;
   font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:600;font-size:16px;
 }
 html[data-user-theme="anton"] #viewer .actions #editBtn,
 html[data-user-theme="anton"] #viewer .actions #delBtn{
-  flex:1 1 0;height:54px;min-height:54px;font-size:20px;font-weight:600;
+  flex:1 1 0;min-width:0;height:60px;min-height:60px;padding:0 8px;font-size:20px;font-weight:700;
 }
 html[data-user-theme="anton"] #editBtn,
 html[data-user-theme="anton"] #closeOpenBtn{
@@ -670,7 +685,7 @@ html[data-user-theme="anton"] .ctx{
   image-rendering:pixelated;box-shadow:none;
 }
 html[data-user-theme="anton"] .sheet{
-  width:min(340px, calc(100vw - 24px));max-width:340px;max-height:calc(100vh - 48px);
+  width:min(336px, calc(100vw - 24px));max-width:336px;max-height:calc(100vh - 48px);
   overflow:auto;padding:8px 6px 10px;position:relative;
 }
 html[data-user-theme="anton"] #editor .card.mini,
@@ -682,7 +697,7 @@ html[data-user-theme="anton"] .ghostcard{
 }
 html[data-user-theme="anton"] .sheet h2,
 html[data-user-theme="anton"] .formhead h3{
-  font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:600;font-size:24px;color:#efe4cc;text-align:center;text-shadow:0 2px 0 #121116;
+  font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:700;font-size:22px;color:#efe4cc;text-align:center;text-shadow:0 2px 0 #121116;
 }
 html[data-user-theme="anton"] .formhead{display:block;margin:0 0 8px}
 html[data-user-theme="anton"] #editor .sheet{position:relative;padding-bottom:68px}
@@ -690,14 +705,14 @@ html[data-user-theme="anton"] #editor .formhead{position:static}
 html[data-user-theme="anton"] .formhead .text{
   display:inline-flex;align-items:center;justify-content:center;
   position:absolute;bottom:6px;width:calc(50% - 10px);height:50px;min-height:50px;
-  font-size:20px;font-weight:600;color:#efe4cc;text-shadow:0 2px 0 #121116;
+  font-size:18px;font-weight:700;color:#efe4cc;text-shadow:0 2px 0 #121116;
   border:16px solid transparent;image-rendering:pixelated;background:transparent;
 }
 html[data-user-theme="anton"] #edSave{left:4px;border-image:url("assets/anton/sprites/frame_button_save.png?v=32") 8 fill / 16px}
 html[data-user-theme="anton"] #edCancel{right:4px;border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px}
 html[data-user-theme="anton"] .anton-edx{
-  display:block;position:absolute;top:2px;right:2px;width:32px;height:32px;
-  background:url("assets/anton/sprites/icon_close.png?v=32") center/26px 26px no-repeat;image-rendering:pixelated;
+  display:block;position:absolute;top:2px;right:2px;width:24px;height:24px;
+  background:url("assets/anton/sprites/icon_close.png?v=32") center/24px 24px no-repeat;image-rendering:pixelated;
 }
 html[data-user-theme="anton"] #editor .fields{
   background:transparent;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);gap:6px 8px;
@@ -713,7 +728,7 @@ html[data-user-theme="anton"] .fields label span{width:auto;font-size:17px;font-
 html[data-user-theme="anton"] .fields input,
 html[data-user-theme="anton"] .fields select,
 html[data-user-theme="anton"] .search input{
-  color:#efe4cc;background:#1e2027;border:2px solid #9e7647;padding:0 12px;height:44px;
+  color:#efe4cc;background:#1e2027;border:2px solid #9e7647;padding:0 12px;height:40px;min-height:40px;
   box-shadow:0 0 0 2px #121116, inset 0 2px 0 #121116;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-size:16px;font-weight:500;
 }
 html[data-user-theme="anton"] .fields input#fDisp,
@@ -722,7 +737,7 @@ html[data-user-theme="anton"] .anton-scan{display:grid;grid-template-columns:1fr
 html[data-user-theme="anton"] .anton-scan button,
 html[data-user-theme="anton"] .anton-scan label{
   flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
-  color:#efe4cc;position:relative;font-weight:600;font-size:16px;text-shadow:0 2px 0 #121116;height:46px;white-space:nowrap;
+  color:#efe4cc;position:relative;font-weight:600;font-size:16px;text-shadow:0 2px 0 #121116;height:44px;min-height:44px;white-space:nowrap;
   border:16px solid transparent;border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px;
   image-rendering:pixelated;background:transparent;
 }
@@ -731,11 +746,11 @@ html[data-user-theme="anton"] .anton-scan input{position:absolute;inset:0;opacit
 html[data-user-theme="anton"] .anton-colors{display:block;margin:6px 0 8px}
 html[data-user-theme="anton"] .anton-colors p{margin:0 0 6px;color:#efe4cc;font-size:17px;font-weight:500}
 html[data-user-theme="anton"] .anton-swatches{
-  display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%;
+  display:flex;justify-content:space-between;align-items:center;gap:4px;width:100%;
 }
 html[data-user-theme="anton"] .anton-swatches button,
 html[data-user-theme="anton"] .colors button{
-  width:100%;height:auto;aspect-ratio:1;border-radius:0;border:2px solid #121116;
+  width:38px;height:38px;flex:none;aspect-ratio:auto;border-radius:0;border:2px solid #121116;
   box-shadow:inset 0 3px 0 rgba(239,228,204,.32), inset 0 -3px 0 rgba(18,17,22,.45), 0 2px 0 #121116;
 }
 html[data-user-theme="anton"] .anton-swatches button.on,
@@ -743,21 +758,22 @@ html[data-user-theme="anton"] .colors button.on{box-shadow:0 0 0 2px #f2d99b,0 0
 html[data-user-theme="anton"] .anton-swatches button.on::after,
 html[data-user-theme="anton"] .colors button.on::after{display:none}
 html[data-user-theme="anton"] .ctx{
-  width:auto;min-width:274px;max-width:286px;backdrop-filter:none;padding:8px 18px 8px 8px;z-index:120;left:auto;
+  width:276px;min-width:276px;max-width:276px;backdrop-filter:none;padding:10px 14px;z-index:120;left:auto;
+  top:110px;right:12px;
 }
 html[data-user-theme="anton"] .ctx button{
   display:flex;justify-content:space-between;align-items:center;
   min-height:0;height:auto;margin:0;color:#efe4cc;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;
-  font-size:17px;line-height:1.3;font-weight:500;padding:9px 14px;white-space:nowrap;
+  font-size:15px;line-height:1.25;font-weight:500;padding:6px 4px;white-space:nowrap;
 }
 html[data-user-theme="anton"] .ctx button+button{border-top:0}
 html[data-user-theme="anton"] .ctx button.on{background:transparent;color:#efe4cc;font-weight:500}
 html[data-user-theme="anton"] .ctx-check{margin-left:auto;flex:none;width:20px;height:20px}
 html[data-user-theme="anton"] .ctx-sec{
   color:#e0b96d;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;text-transform:none;
-  font-size:17px;font-weight:600;padding:6px 14px 2px;
+  font-size:15px;font-weight:600;padding:6px 4px 2px;
 }
-html[data-user-theme="anton"] .ctx-rule{border:0;height:2px;background:#9e7647;margin:6px 12px}
+html[data-user-theme="anton"] .ctx-rule{border:0;height:2px;background:#9e7647;margin:6px 4px}
 html[data-user-theme="anton"] .cgroup,
 html[data-user-theme="anton"] .cancelbtn,
 html[data-user-theme="anton"] .cancel,

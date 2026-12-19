@@ -144,7 +144,7 @@ test('Anton stack of 16 cards never overflows horizontally, before and after scr
     .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))
     .map(el => Math.round(el.getBoundingClientRect().left)));
   expect(xs[xs.length - 1]).toBeGreaterThan(xs[0] + 20);
-  expect(new Set(xs).size).toBeGreaterThan(8);
+  expect(new Set(xs).size).toBeGreaterThanOrEqual(7);
 });
 
 test('Anton open card keeps a white code panel and a clean landscape', async ({ page }) => {
