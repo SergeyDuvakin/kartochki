@@ -393,13 +393,13 @@ html[data-user-theme="anton"] #antonWall{
   display:block;position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
   image-rendering:pixelated;
 }
-html[data-user-theme="anton"] #antonWall i{position:absolute;image-rendering:pixelated;background-repeat:no-repeat}
+html[data-user-theme="anton"] #antonWall i{position:absolute;image-rendering:pixelated}
 html[data-user-theme="anton"] .aw-tile{
   inset:0;background-image:url("assets/anton/sprites/bg_wall_tile.png?v=32");
   background-size:256px 256px;background-repeat:repeat;
 }
 html[data-user-theme="anton"] .aw-pillar{
-  top:0;bottom:0;width:48px;
+  top:0;bottom:0;height:100%;width:48px;
   background-image:url("assets/anton/sprites/bg_pillar.png?v=32");
   background-size:48px 128px;background-repeat:repeat-y;
 }
@@ -413,7 +413,7 @@ html[data-user-theme="anton"] .aw-arch{
 html[data-user-theme="anton"] .aw-arch.left{left:0}
 html[data-user-theme="anton"] .aw-arch.right{right:0;transform:scaleX(-1)}
 html[data-user-theme="anton"] .aw-battle{
-  left:0;right:0;bottom:0;height:72px;
+  left:0;right:0;bottom:0;width:100%;height:72px;
   background-image:url("assets/anton/sprites/bg_battlement.png?v=32");
   background-size:256px 72px;background-repeat:repeat-x;background-position:bottom left;
 }
@@ -428,14 +428,18 @@ html[data-user-theme="anton"] .charm,
 html[data-user-theme="anton"] .hole,
 html[data-user-theme="anton"] .snowcap,
 html[data-user-theme="anton"] .grabber{display:none!important}
-html[data-user-theme="anton"] .scroller{padding:calc(var(--st) + var(--cst) + 8px) calc(var(--sr) + 18px) calc(var(--sb) + 88px) calc(var(--sl) + 18px)}
-html[data-user-theme="anton"] .top{position:relative;z-index:4}
+html[data-user-theme="anton"] .scroller{padding:calc(var(--st) + var(--cst) + 8px) 0 calc(var(--sb) + 88px)}
+html[data-user-theme="anton"] .top{position:relative;z-index:4;width:100%;max-width:none;margin-left:0;margin-right:0}
+html[data-user-theme="anton"] .stack,
+html[data-user-theme="anton"] .empty,
+html[data-user-theme="anton"] .skeleton{width:calc(100% - 28px);max-width:420px}
 html[data-user-theme="anton"] .titlebar{
-  display:flex;flex-direction:column;gap:0;margin:0 0 16px;padding:0;background:transparent;border:0;box-shadow:none;clip-path:none;
+  display:flex;flex-direction:column;align-items:stretch;gap:0;width:100%;margin:0 0 16px;padding:0;
+  background:transparent;border:0;box-shadow:none;clip-path:none;
 }
 html[data-user-theme="anton"] .anton-tier-top{
-  display:flex;align-items:flex-end;gap:8px;min-height:68px;padding:6px 10px 8px 4px;
-  background:#121116;
+  display:flex;align-items:flex-end;gap:8px;width:100%;min-height:68px;padding:6px 10px 8px 10px;
+  background:#121116;box-sizing:border-box;
 }
 html[data-user-theme="anton"] .anton-banner{
   display:block;width:48px;height:64px;margin:0 0 -18px;object-fit:contain;
@@ -446,7 +450,8 @@ html[data-user-theme="anton"] h1{
   color:#efe4cc;text-shadow:0 2px 0 #121116;
 }
 html[data-user-theme="anton"] .tools{
-  display:flex;justify-content:flex-end;gap:8px;margin:0;padding:10px 10px 12px;
+  display:flex;justify-content:flex-end;align-items:center;gap:8px;width:100%;margin:0;padding:8px 10px 10px;
+  box-sizing:border-box;
   border:16px solid transparent;border-image:url("assets/anton/sprites/frame_header_bar.png?v=32") 8 fill / 16px;
   image-rendering:pixelated;background:transparent;
 }
@@ -483,7 +488,7 @@ html[data-user-theme="anton"] #moreBtn{background-image:none}
 html[data-user-theme="anton"] .stack{margin-top:8px}
 html[data-user-theme="anton"] .card,
 html[data-user-theme="anton"] .stack .card{
-  overflow:visible;border-radius:0;padding:16px 16px 14px 18px;color:#efe4cc;
+  overflow:visible;border-radius:0;padding:2px 14px 12px 12px;color:#efe4cc;
   border:18px solid transparent;
   border-image:url("assets/anton/sprites/frame_card.png?v=32") 12 fill / 18px;
   image-rendering:pixelated;
@@ -493,20 +498,21 @@ html[data-user-theme="anton"] .card::before,
 html[data-user-theme="anton"] .card::after{display:none}
 html[data-user-theme="anton"] .card:not(.dragging):active{filter:brightness(.96)}
 html[data-user-theme="anton"] .kicon{
-  display:block;position:absolute;left:14px;top:12px;width:36px;height:36px;z-index:4;
+  display:block;position:absolute;left:12px;top:-2px;width:32px;height:32px;z-index:4;
   image-rendering:pixelated;object-fit:contain;
 }
 html[data-user-theme="anton"] .card .nm{
-  margin-left:42px;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:18px;line-height:1.15;
+  margin-left:40px;margin-top:2px;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:18px;line-height:28px;
 }
-html[data-user-theme="anton"] .card.open .nm{font-size:20px;margin-top:6px}
-html[data-user-theme="anton"] .card.open .kicon{top:16px;width:40px;height:40px}
+html[data-user-theme="anton"] .card.open{padding:12px 16px 14px 16px}
+html[data-user-theme="anton"] .card.open .nm{font-size:20px;margin-top:8px;line-height:1.15}
+html[data-user-theme="anton"] .card.open .kicon{top:10px;left:14px;width:40px;height:40px}
 html[data-user-theme="anton"] .card .fmt,
 html[data-user-theme="anton"] .card .tail,
 html[data-user-theme="anton"] .numrow .copy{
   font-family:"Tektur",ui-sans-serif,sans-serif;font-variant-numeric:tabular-nums;font-weight:500;
 }
-html[data-user-theme="anton"] .card .tail{right:16px;top:14px;opacity:1;letter-spacing:.04em;font-size:14px}
+html[data-user-theme="anton"] .card .tail{right:14px;top:6px;opacity:1;letter-spacing:.04em;font-size:14px;line-height:28px}
 html[data-user-theme="anton"] .card .fmt{
   left:16px;bottom:12px;opacity:1;padding:2px 7px;font-size:12px;
   border:8px solid transparent;border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 8px;
@@ -632,7 +638,7 @@ html[data-user-theme="anton"] .anton-swatches button.on,
 html[data-user-theme="anton"] .colors button.on{box-shadow:0 0 0 2px #e0b96d,0 0 0 4px #121116}
 html[data-user-theme="anton"] .anton-swatches button.on::after,
 html[data-user-theme="anton"] .colors button.on::after{display:none}
-html[data-user-theme="anton"] .ctx{min-width:220px;backdrop-filter:none;padding:8px 6px;z-index:120;background:#1c1e26}
+html[data-user-theme="anton"] .ctx{min-width:220px;backdrop-filter:none;padding:8px 6px;z-index:120;background:#1c1e26;left:auto}
 html[data-user-theme="anton"] .ctx button{
   min-height:40px;color:#efe4cc;font-family:"Pixelify Sans",sans-serif;font-size:16px;font-weight:600;padding:8px 12px;
 }

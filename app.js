@@ -315,7 +315,7 @@ $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.
     +`<div class="ctx-rule" role="separator"></div><div class="ctx-sec">Оформление</div>`
     +THEME_OPTS.map(([id,lab])=>`<button type="button" data-a="theme" data-theme="${id}" class="${PROFILE===id?'on':''}">${lab}${PROFILE===id?'<i class="ctx-check" aria-hidden="true"></i>':''}</button>`).join('');
   prepBackup();
-  const r=e.currentTarget.getBoundingClientRect(); m.style.right=(innerWidth-r.right)+'px'; m.style.top=(r.bottom+8)+'px'; m.style.transformOrigin='top right';
+  const r=e.currentTarget.getBoundingClientRect(); m.style.left='auto'; m.style.right=Math.max(8, innerWidth-r.right)+'px'; m.style.top=(r.bottom+8)+'px'; m.style.transformOrigin='top right';
   m.onclick=ev=>{ const b=ev.target.closest('button'); if(!b) return; const a=b.dataset.a;
     if(a==='theme'){ setProfileTheme(b.dataset.theme); closeCtx(); return; }
     closeCtx(); if(a==='add') $('#addBtn').click(); if(a==='auto'){ localStorage.removeItem('manualOrder'); render(); toast('Частые карты — наверху'); offerBackup(); } if(a==='bsave') saveBackup(); if(a==='bload') $('#restoreIn').click(); };
