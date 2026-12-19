@@ -673,15 +673,6 @@ html[data-user-theme="anton"] .sheet{
   width:min(340px, calc(100vw - 24px));max-width:340px;max-height:calc(100vh - 48px);
   overflow:auto;padding:8px 6px 10px;position:relative;
 }
-html[data-user-theme="anton"] .sheet .rivet{width:14px;height:14px;background-size:14px 14px}
-html[data-user-theme="anton"] .sheet .rivet.tl,
-html[data-user-theme="anton"] .sheet .rivet.tr{top:9px}
-html[data-user-theme="anton"] .sheet .rivet.bl,
-html[data-user-theme="anton"] .sheet .rivet.br{bottom:9px}
-html[data-user-theme="anton"] .sheet .rivet.tl,
-html[data-user-theme="anton"] .sheet .rivet.bl{left:9px}
-html[data-user-theme="anton"] .sheet .rivet.tr,
-html[data-user-theme="anton"] .sheet .rivet.br{right:9px}
 html[data-user-theme="anton"] #editor .card.mini,
 html[data-user-theme="anton"] #editor .artgroup{display:none!important}
 html[data-user-theme="anton"] .group,
@@ -752,18 +743,8 @@ html[data-user-theme="anton"] .colors button.on{box-shadow:0 0 0 2px #f2d99b,0 0
 html[data-user-theme="anton"] .anton-swatches button.on::after,
 html[data-user-theme="anton"] .colors button.on::after{display:none}
 html[data-user-theme="anton"] .ctx{
-  width:248px;min-width:224px;max-width:260px;backdrop-filter:none;padding:8px 4px;z-index:120;left:auto;
-  overflow:visible;
+  width:auto;min-width:274px;max-width:286px;backdrop-filter:none;padding:8px 18px 8px 8px;z-index:120;left:auto;
 }
-html[data-user-theme="anton"] .ctx .rivet{width:10px;height:10px;background-size:10px 10px}
-html[data-user-theme="anton"] .ctx .rivet.tl,
-html[data-user-theme="anton"] .ctx .rivet.tr{top:8px}
-html[data-user-theme="anton"] .ctx .rivet.bl,
-html[data-user-theme="anton"] .ctx .rivet.br{bottom:8px}
-html[data-user-theme="anton"] .ctx .rivet.tl,
-html[data-user-theme="anton"] .ctx .rivet.bl{left:8px}
-html[data-user-theme="anton"] .ctx .rivet.tr,
-html[data-user-theme="anton"] .ctx .rivet.br{right:8px}
 html[data-user-theme="anton"] .ctx button{
   display:flex;justify-content:space-between;align-items:center;
   min-height:0;height:auto;margin:0;color:#efe4cc;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;

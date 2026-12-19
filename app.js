@@ -347,7 +347,7 @@ $('#search').addEventListener('input',render);
 $('#searchBtn').onclick=()=>{ document.body.classList.add('searching'); setTimeout(()=>$('#search').focus(),120); };
 $('#searchCancel').onclick=()=>{ document.body.classList.remove('searching'); $('#search').value=''; $('#search').blur(); render(); };
 $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.className='ctx';
-  m.innerHTML=(isAnton()?'<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i>':'')+`<button data-a="add">Добавить карту</button><button data-a="auto">Сортировать по частоте</button><button data-a="bsave">${isAnton()?'Резервная копия':'Сохранить копию'}</button><button data-a="bload">Восстановить из копии</button>`
+  m.innerHTML=`<button data-a="add">Добавить карту</button><button data-a="auto">Сортировать по частоте</button><button data-a="bsave">${isAnton()?'Резервная копия':'Сохранить копию'}</button><button data-a="bload">Восстановить из копии</button>`
     +`<div class="ctx-rule" role="separator"></div><div class="ctx-sec">Оформление</div>`
     +THEME_OPTS.map(([id,lab])=>`<button type="button" data-a="theme" data-theme="${id}" class="${PROFILE===id?'on':''}">${lab}${PROFILE===id?'<i class="ctx-check" aria-hidden="true"></i>':''}</button>`).join('');
   prepBackup();
