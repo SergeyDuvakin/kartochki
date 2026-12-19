@@ -2,7 +2,7 @@
 // Decor only. The barcode panel is never a target.
 (function () {
   'use strict';
-  const V = 30;
+  const V = 31;
   const SNOW_MAX = 32;
   const params = { snow: SNOW_MAX };
   let snowRun = null;
@@ -215,5 +215,15 @@
     debug();
   }
 
-  window.NyTheme = { mount, snowCount: SNOW_MAX, saluteDay, params };
+  function unmount() {
+    if (snowRun) { cancelAnimationFrame(snowRun); snowRun = 0; }
+    const fx = document.getElementById('fx');
+    if (fx) fx.querySelectorAll('.flake').forEach(n => n.remove());
+    const g = document.querySelector('.garland');
+    if (g) g.querySelectorAll('.bulb, .bauble, .runner').forEach(n => n.remove());
+    const host = document.getElementById('ny-salute');
+    if (host) host.innerHTML = '';
+  }
+
+  window.NyTheme = { mount, unmount, snowCount: SNOW_MAX, saluteDay, params };
 })();

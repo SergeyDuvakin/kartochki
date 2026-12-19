@@ -282,7 +282,7 @@ body.loading .skeleton{display:block}
 
 /* «Праздник»: Dec 14–Jan 15, or NY_FORCE. Assets live in assets/ny/. */
 .header-sprig,.header-flake,.title-snow,.garland,#ny-salute{display:none}
-html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=30") center/cover no-repeat}
+html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=31") center/cover no-repeat}
 html.ny .garland{display:block;position:relative;width:calc(100% + 12px);margin:-2px 0 8px -6px;aspect-ratio:600/52;pointer-events:none;overflow:visible}
 html.ny .garland::after{content:"";position:absolute;left:6%;right:6%;top:62%;height:36px;pointer-events:none;z-index:0;
   background:radial-gradient(ellipse at 50% 0%, rgba(248,215,176,.55), rgba(224,122,120,.16) 46%, transparent 72%)}
@@ -329,7 +329,7 @@ html.ny #searchBtn::after{content:"";position:absolute;inset:0;border-radius:22p
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);mask-composite:exclude}
 html.ny .charm{position:absolute;z-index:4;right:10px;top:26px;width:13px;height:13px;pointer-events:none;
-  background:url("assets/ny/header-snowflake.svg?v=30") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
+  background:url("assets/ny/header-snowflake.svg?v=31") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
 html.ny .charm::before{content:"";position:absolute;left:50%;top:-6px;width:5px;height:5px;margin-left:-3.5px;border:1px solid rgba(120,142,160,.55);border-radius:50%}
 #crumbs{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden;transform:translateZ(0)}
 html.ny .crumb{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;
@@ -354,3 +354,347 @@ html.ny .flake.near{opacity:1}
   html.ny .flake,html.ny .tw,html.ny .ny-spark{animation:none}
 }
 html.asleep .garland .bulb i,html.asleep .garland .g-dim{animation-play-state:paused}
+
+/* Profile marks stay hidden on Настя so the default header is unchanged. */
+.mark{display:none}
+
+/* ---------- Антон: shared pixel chrome ---------- */
+html[data-user-theme^="anton-"]{
+  --spring:cubic-bezier(.2,.8,.2,1);
+}
+html[data-user-theme^="anton-"] body{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  -webkit-font-smoothing:none;
+  font-feature-settings:normal;
+}
+html[data-user-theme^="anton-"] h1{
+  display:flex;align-items:center;gap:8px;font-size:26px;letter-spacing:.02em;font-weight:700;
+}
+html[data-user-theme^="anton-"] .mark{
+  display:block;width:16px;height:16px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;
+  fill:none;stroke:none;
+}
+html[data-user-theme="anton-iron"] .mark-codex,
+html[data-user-theme="anton-iron"] .mark-forge,
+html[data-user-theme="anton-codex"] .mark-iron,
+html[data-user-theme="anton-codex"] .mark-forge,
+html[data-user-theme="anton-forge"] .mark-iron,
+html[data-user-theme="anton-forge"] .mark-codex{display:none}
+html[data-user-theme^="anton-"] .titlebar{
+  padding:8px 10px;margin:4px 0 12px;
+}
+html[data-user-theme^="anton-"] .pill,
+html[data-user-theme^="anton-"] .pill.one,
+html[data-user-theme^="anton-"] .search,
+html[data-user-theme^="anton-"] .sheet,
+html[data-user-theme^="anton-"] .group,
+html[data-user-theme^="anton-"] .ctx,
+html[data-user-theme^="anton-"] .csheet .cgroup,
+html[data-user-theme^="anton-"] .cancelbtn,
+html[data-user-theme^="anton-"] .ghostcard,
+html[data-user-theme^="anton-"] .card,
+html[data-user-theme^="anton-"] .card.mini,
+html[data-user-theme^="anton-"] .pass,
+html[data-user-theme^="anton-"] .panel,
+html[data-user-theme^="anton-"] .primary,
+html[data-user-theme^="anton-"] .cancel,
+html[data-user-theme^="anton-"] .artdel,
+html[data-user-theme^="anton-"] .seg,
+html[data-user-theme^="anton-"] .seg button,
+html[data-user-theme^="anton-"] .artthumb,
+html[data-user-theme^="anton-"] .toast,
+html[data-user-theme^="anton-"] .bkoffer,
+html[data-user-theme^="anton-"] .lookstack .peek,
+html[data-user-theme^="anton-"] .cropframe,
+html[data-user-theme^="anton-"] .cam .frame,
+html[data-user-theme^="anton-"] .colors button,
+html[data-user-theme^="anton-"] .opt i{
+  border-radius:0;
+}
+html[data-user-theme^="anton-"] .card,
+html[data-user-theme^="anton-"] .stack .card{
+  overflow:hidden;border-radius:0;
+}
+html[data-user-theme^="anton-"] .card::after,
+html[data-user-theme^="anton-"] .tw,
+html[data-user-theme^="anton-"] .sheen,
+html[data-user-theme^="anton-"] .charm,
+html[data-user-theme^="anton-"] .hole{display:none}
+html[data-user-theme^="anton-"] .card .nm,
+html[data-user-theme^="anton-"] .card .fmt,
+html[data-user-theme^="anton-"] .card .tail{
+  text-shadow:0 1px 0 rgba(0,0,0,.6);
+}
+html[data-user-theme^="anton-"] .card.dark .nm,
+html[data-user-theme^="anton-"] .card.dark .fmt,
+html[data-user-theme^="anton-"] .card.dark .tail{text-shadow:none}
+html[data-user-theme^="anton-"] .panel,
+html[data-user-theme^="anton-"] .lookpanel{
+  background:#FFFFFF!important;border-radius:0;color:#000;
+  box-shadow:none;
+}
+html[data-user-theme^="anton-"] .codebox canvas{background:#FFFFFF}
+html[data-user-theme^="anton-"] .numrow .copy,
+html[data-user-theme^="anton-"] .numrow .copy span{color:#000000}
+html[data-user-theme^="anton-"] .numrow .copy svg{color:#000000}
+html[data-user-theme^="anton-"] .vempty{color:#333}
+html[data-user-theme^="anton-"] .ctx{min-width:228px;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-user-theme^="anton-"] .ctx-sec{
+  padding:10px 16px 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+}
+html[data-user-theme^="anton-"] .ctx button{min-height:44px;font-size:16px}
+html[data-user-theme^="anton-"] .ctx button.on{font-weight:700}
+html[data-user-theme^="anton-"] .ctx button.on::after{content:" ◆";float:right}
+html[data-user-theme^="anton-"] .text{min-height:44px;padding:10px 12px}
+html[data-user-theme^="anton-"] .grabber{border-radius:0;height:4px}
+html[data-user-theme^="anton-"] .card.has-bg .brand,
+html[data-user-theme^="anton-"] .card.has-bg .fmt,
+html[data-user-theme^="anton-"] .card.has-bg .tail{border-radius:0}
+html[data-user-theme^="anton-"] .skeleton i{border-radius:0}
+
+/* ctx section also exists on Настя — keep it quiet and readable there */
+.ctx-sec{padding:8px 16px 4px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--fg2);text-transform:uppercase}
+.ctx button.on{font-weight:600;color:var(--accent)}
+
+/* ---------- anton-iron: Железный замок ---------- */
+html[data-user-theme="anton-iron"],
+html[data-user-theme="anton-iron"] body{
+  background-color:#18171F;color:#F0E6D2;color-scheme:dark;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' shape-rendering='crispEdges'%3E%3Crect width='32' height='16' fill='%2318171F'/%3E%3Crect x='1' y='1' width='14' height='6' fill='%231F1E28'/%3E%3Crect x='17' y='1' width='14' height='6' fill='%231F1E28'/%3E%3Crect x='9' y='9' width='14' height='6' fill='%231F1E28'/%3E%3Crect x='0' y='0' width='32' height='1' fill='%23121118'/%3E%3Crect x='0' y='8' width='32' height='1' fill='%23121118'/%3E%3Crect x='15' y='0' width='2' height='8' fill='%23121118'/%3E%3Crect x='7' y='8' width='2' height='8' fill='%23121118'/%3E%3Crect x='23' y='8' width='2' height='8' fill='%23121118'/%3E%3C/svg%3E");
+  background-size:32px 16px;
+}
+html[data-user-theme="anton-iron"]{--bg:#18171F;--fg:#F0E6D2;--fg2:#B7B1A4;--sep:#0D0C12;--fill:#23222E;--fill2:#2C2B38;--accent:#C96A2B;--accent-soft:#3A2418}
+html[data-user-theme="anton-iron"] .titlebar{
+  background:#23222E;color:#F0E6D2;
+  box-shadow:0 0 0 2px #0E0D14,0 4px 0 #C99A3B,inset 0 2px 0 #3A3948;
+}
+html[data-user-theme="anton-iron"] h1{color:#F0E6D2;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+html[data-user-theme="anton-iron"] .pill{
+  background:#353746;color:#F0E6D2;backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #4A4D5E,inset 2px 2px 0 #787E96,inset -2px -2px 0 #2A2C38;
+}
+html[data-user-theme="anton-iron"] #addBtn{
+  background:#C96A2B;color:#FFF6E5;
+  box-shadow:0 0 0 2px #0D0C12,inset 0 2px 0 #E8924F,inset 0 -3px 0 #7A3A12;
+}
+html[data-user-theme="anton-iron"] .card{
+  color:#F5EFE2;
+  box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 3px #4A4D5E,inset 3px 3px 0 #787E96,inset -3px -3px 0 #2E3140;
+}
+html[data-user-theme="anton-iron"] .card::before{
+  background:
+    linear-gradient(#E2B34B,#E2B34B) 0 0/6px 6px no-repeat,
+    linear-gradient(#E2B34B,#E2B34B) 100% 0/6px 6px no-repeat,
+    linear-gradient(#E2B34B,#E2B34B) 0 100%/6px 6px no-repeat,
+    linear-gradient(#E2B34B,#E2B34B) 100% 100%/6px 6px no-repeat;
+  box-shadow:none;border-radius:0;
+}
+html[data-user-theme="anton-iron"] .card.open{
+  box-shadow:0 0 0 2px #0D0C12,0 0 0 4px #E2B34B,inset 0 0 0 3px #4A4D5E,inset 3px 3px 0 #787E96;
+}
+html[data-user-theme="anton-iron"] .pass{
+  background:#4A4D5E;padding:8px;
+  box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #787E96;
+  position:relative;
+}
+html[data-user-theme="anton-iron"] .pass::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(#E2B34B,#E2B34B) 0 0/6px 6px no-repeat,
+    linear-gradient(#E2B34B,#E2B34B) 100% 0/6px 6px no-repeat,
+    linear-gradient(#E2B34B,#E2B34B) 0 100%/6px 6px no-repeat,
+    linear-gradient(#E2B34B,#E2B34B) 100% 100%/6px 6px no-repeat;
+}
+html[data-user-theme="anton-iron"] .text{color:#E8924F;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+html[data-user-theme="anton-iron"] #editBtn{
+  background:#C96A2B;color:#FFF6E5;
+  box-shadow:0 0 0 2px #0D0C12,inset 0 2px 0 #E8924F,inset 0 -3px 0 #7A3A12;
+}
+html[data-user-theme="anton-iron"] #delBtn,
+html[data-user-theme="anton-iron"] .danger{color:#F0C8C8;background:#8F2D2D;box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #353746}
+html[data-user-theme="anton-iron"] .ctx,
+html[data-user-theme="anton-iron"] .sheet,
+html[data-user-theme="anton-iron"] .group{background:#23222E;color:#F0E6D2;box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #4A4D5E}
+html[data-user-theme="anton-iron"] .ctx button{color:#F0E6D2}
+html[data-user-theme="anton-iron"] .ctx button.on{background:#C96A2B;color:#FFF6E5}
+html[data-user-theme="anton-iron"] .ctx-sec{color:#C99A3B}
+html[data-user-theme="anton-iron"] .hint,
+html[data-user-theme="anton-iron"] .empty,
+html[data-user-theme="anton-iron"] .search input,
+html[data-user-theme="anton-iron"] .fields input,
+html[data-user-theme="anton-iron"] .fields select{color:#F0E6D2}
+html[data-user-theme="anton-iron"] .search{background:#1C1B24;color:#B7B1A4;box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #4A4D5E}
+html[data-user-theme="anton-iron"] .ghostcard{background:#23222E;border:2px dashed #4A4D5E}
+html[data-user-theme="anton-iron"] .empty b{color:#F0E6D2}
+html[data-user-theme="anton-iron"] .cgroup,
+html[data-user-theme="anton-iron"] .cancelbtn{background:#23222E;color:#F0E6D2}
+html[data-user-theme="anton-iron"] .cbtn{color:#E8924F}
+html[data-user-theme="anton-iron"] .lookstack .peek{background:#4A4D5E}
+
+/* ---------- anton-codex: Рыцарский кодекс ---------- */
+html[data-user-theme="anton-codex"],
+html[data-user-theme="anton-codex"] body{
+  background-color:#EEDBB8;color:#2A1A0E;color-scheme:light;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, transparent 42%, rgba(216,190,140,.92) 120%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23EEDBB8'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23E4CE9F'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23E4CE9F'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23E4CE9F'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%23E4CE9F'/%3E%3C/svg%3E");
+  background-size:auto,8px 8px;
+}
+html[data-user-theme="anton-codex"]{--bg:#EEDBB8;--fg:#2A1A0E;--fg2:#6A4A30;--sep:#7A4E2D;--fill:#F3E2C0;--fill2:#E4CE9F;--accent:#D69828;--accent-soft:#F3E2C0}
+html[data-user-theme="anton-codex"] .titlebar{
+  background:#5A3921;color:#F8E9C8;
+  box-shadow:0 0 0 2px #2B190D,inset 0 3px 0 #734B2D,inset 0 -3px 0 #362011;
+  position:relative;
+}
+html[data-user-theme="anton-codex"] .titlebar::before,
+html[data-user-theme="anton-codex"] .titlebar::after{
+  content:"";position:absolute;width:6px;height:6px;background:#9BA4B0;box-shadow:0 0 0 1px #2B190D;pointer-events:none;
+}
+html[data-user-theme="anton-codex"] .titlebar::before{left:4px;top:4px}
+html[data-user-theme="anton-codex"] .titlebar::after{right:4px;top:4px}
+html[data-user-theme="anton-codex"] h1{color:#F8E9C8;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+html[data-user-theme="anton-codex"] .pill{
+  background:#F3E2C0;color:#2A1A0E;backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #7A4E2D,inset 2px 2px 0 #A36B3F;
+}
+html[data-user-theme="anton-codex"] #addBtn{
+  background:#D69828;color:#261508;
+  box-shadow:0 0 0 2px #3B2313,inset 0 2px 0 #E6B83A,inset 0 -3px 0 #8A5A14;
+}
+html[data-user-theme="anton-codex"] .card{
+  box-shadow:0 0 0 2px #2B190D,inset 0 0 0 3px #7A4E2D,inset 3px 3px 0 #A36B3F,inset -3px -3px 0 #5A3921;
+}
+html[data-user-theme="anton-codex"] .card.dark{color:#2A1A0E}
+html[data-user-theme="anton-codex"] .card:not(.dark){color:#F8E9C8}
+html[data-user-theme="anton-codex"] .card:not(.dark) .nm,
+html[data-user-theme="anton-codex"] .card:not(.dark) .fmt,
+html[data-user-theme="anton-codex"] .card:not(.dark) .tail{text-shadow:0 1px 0 rgba(0,0,0,.55)}
+html[data-user-theme="anton-codex"] .card::before{
+  background:
+    linear-gradient(#B5BFC9,#B5BFC9) 0 0/6px 6px no-repeat,
+    linear-gradient(#B5BFC9,#B5BFC9) 100% 0/6px 6px no-repeat,
+    linear-gradient(#B5BFC9,#B5BFC9) 0 100%/6px 6px no-repeat,
+    linear-gradient(#B5BFC9,#B5BFC9) 100% 100%/6px 6px no-repeat;
+  box-shadow:none;border-radius:0;
+}
+html[data-user-theme="anton-codex"] .card.open{
+  box-shadow:0 0 0 2px #2B190D,0 0 0 4px #E6B83A,inset 0 0 0 3px #7A4E2D,inset 3px 3px 0 #A36B3F;
+}
+html[data-user-theme="anton-codex"] .pass{
+  background:#7A4E2D;padding:8px;position:relative;
+  box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #A36B3F,inset 0 0 0 4px #E6B83A;
+}
+html[data-user-theme="anton-codex"] .pass::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(#B5BFC9,#B5BFC9) 0 0/6px 6px no-repeat,
+    linear-gradient(#B5BFC9,#B5BFC9) 100% 0/6px 6px no-repeat,
+    linear-gradient(#B5BFC9,#B5BFC9) 0 100%/6px 6px no-repeat,
+    linear-gradient(#B5BFC9,#B5BFC9) 100% 100%/6px 6px no-repeat;
+}
+html[data-user-theme="anton-codex"] .text{color:#5A3921}
+html[data-user-theme="anton-codex"] #editBtn{
+  background:#D69828;color:#261508;
+  box-shadow:0 0 0 2px #3B2313,inset 0 2px 0 #E6B83A,inset 0 -3px 0 #8A5A14;
+}
+html[data-user-theme="anton-codex"] #delBtn,
+html[data-user-theme="anton-codex"] .danger{color:#FFF4DE;background:#9E2A2B;box-shadow:0 0 0 2px #3B2313}
+html[data-user-theme="anton-codex"] .ctx,
+html[data-user-theme="anton-codex"] .sheet,
+html[data-user-theme="anton-codex"] .group{background:#F3E2C0;color:#2A1A0E;box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #7A4E2D}
+html[data-user-theme="anton-codex"] .ctx button{color:#2A1A0E}
+html[data-user-theme="anton-codex"] .ctx button.on{background:#D69828;color:#261508}
+html[data-user-theme="anton-codex"] .ctx-sec{color:#5A3921}
+html[data-user-theme="anton-codex"] .hint,
+html[data-user-theme="anton-codex"] .empty{color:#5A3921}
+html[data-user-theme="anton-codex"] .search{background:#F3E2C0;color:#6A4A30;box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #7A4E2D}
+html[data-user-theme="anton-codex"] .ghostcard{background:#F3E2C0;border:2px dashed #7A4E2D}
+html[data-user-theme="anton-codex"] .empty b{color:#2A1A0E}
+html[data-user-theme="anton-codex"] .cgroup,
+html[data-user-theme="anton-codex"] .cancelbtn{background:#F3E2C0;color:#2A1A0E}
+html[data-user-theme="anton-codex"] .cbtn{color:#5A3921}
+html[data-user-theme="anton-codex"] .lookstack .peek{background:#7A4E2D}
+html[data-user-theme="anton-codex"] .viewer .hint{color:#2A1A0E}
+
+/* ---------- anton-forge: Кузница и факелы ---------- */
+html[data-user-theme="anton-forge"],
+html[data-user-theme="anton-forge"] body{
+  background-color:#1A1412;color:#F5DFB8;color-scheme:dark;
+  background-image:
+    radial-gradient(ellipse at 50% -8%, rgba(218,128,42,.14), transparent 52%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231A1412'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%23231B17'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%23231B17'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%23231B17'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%23231B17'/%3E%3Crect x='7' y='0' width='2' height='16' fill='%23140F0D'/%3E%3Crect x='0' y='7' width='16' height='2' fill='%23140F0D'/%3E%3C/svg%3E");
+  background-size:auto,16px 16px;
+}
+html[data-user-theme="anton-forge"]{--bg:#1A1412;--fg:#F5DFB8;--fg2:#C4A882;--sep:#0E0908;--fill:#2A1F1A;--fill2:#34261F;--accent:#C78E2E;--accent-soft:#3A2A18}
+html[data-user-theme="anton-forge"] .titlebar{
+  background:#2A1F1A;color:#F5DFB8;
+  box-shadow:0 0 0 2px #0E0908,0 3px 0 #B8863B,inset 0 2px 0 #4A3428;
+  position:relative;
+}
+html[data-user-theme="anton-forge"] .titlebar::before,
+html[data-user-theme="anton-forge"] .titlebar::after{
+  content:"";position:absolute;width:5px;height:5px;background:#C93232;box-shadow:0 0 0 1px #0E0908;pointer-events:none;
+}
+html[data-user-theme="anton-forge"] .titlebar::before{left:4px;bottom:4px}
+html[data-user-theme="anton-forge"] .titlebar::after{right:4px;bottom:4px}
+html[data-user-theme="anton-forge"] h1{color:#F5DFB8;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+html[data-user-theme="anton-forge"] .pill{
+  background:#3A2A22;color:#F5DFB8;backdrop-filter:none;-webkit-backdrop-filter:none;
+  box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32,inset 2px 2px 0 #D9A74A,inset -2px -2px 0 #593C18;
+}
+html[data-user-theme="anton-forge"] #addBtn{
+  background:#C78E2E;color:#1B1108;
+  box-shadow:0 0 0 2px #0E0908,inset 0 2px 0 #F0C264,inset 0 -3px 0 #6E4812;
+}
+html[data-user-theme="anton-forge"] .card{
+  color:#F7E8CC;
+  box-shadow:0 0 0 2px #0E0908,inset 0 0 0 3px #9A6E32,inset 3px 3px 0 #D9A74A,inset -3px -3px 0 #593C18;
+}
+html[data-user-theme="anton-forge"] .card::before{
+  background:
+    linear-gradient(#C93232,#C93232) 0 0/5px 5px no-repeat,
+    linear-gradient(#C93232,#C93232) 100% 0/5px 5px no-repeat,
+    linear-gradient(#C93232,#C93232) 0 100%/5px 5px no-repeat,
+    linear-gradient(#C93232,#C93232) 100% 100%/5px 5px no-repeat;
+  box-shadow:none;border-radius:0;
+}
+html[data-user-theme="anton-forge"] .card.open{
+  box-shadow:0 0 0 2px #0E0908,0 0 0 4px #D9A74A,inset 0 0 0 3px #9A6E32,inset 3px 3px 0 #F0C264;
+}
+html[data-user-theme="anton-forge"] .pass{
+  background:#9A6E32;padding:8px;position:relative;
+  box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #D9A74A,inset 0 -2px 0 #593C18;
+}
+html[data-user-theme="anton-forge"] .pass::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(#F0C264,#F0C264) 0 0/6px 6px no-repeat,
+    linear-gradient(#F0C264,#F0C264) 100% 0/6px 6px no-repeat,
+    linear-gradient(#F0C264,#F0C264) 0 100%/6px 6px no-repeat,
+    linear-gradient(#F0C264,#F0C264) 100% 100%/6px 6px no-repeat;
+}
+html[data-user-theme="anton-forge"] .text{color:#F0C264;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+html[data-user-theme="anton-forge"] #editBtn{
+  background:#C78E2E;color:#1B1108;text-shadow:none;
+  box-shadow:0 0 0 2px #0E0908,inset 0 2px 0 #F0C264,inset 0 -3px 0 #6E4812;
+}
+html[data-user-theme="anton-forge"] #delBtn,
+html[data-user-theme="anton-forge"] .danger{color:#FDE8D0;background:#8A2326;box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32}
+html[data-user-theme="anton-forge"] .ctx,
+html[data-user-theme="anton-forge"] .sheet,
+html[data-user-theme="anton-forge"] .group{background:#2A1F1A;color:#F5DFB8;box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32}
+html[data-user-theme="anton-forge"] .ctx button{color:#F5DFB8}
+html[data-user-theme="anton-forge"] .ctx button.on{background:#C78E2E;color:#1B1108}
+html[data-user-theme="anton-forge"] .ctx-sec{color:#D9A74A}
+html[data-user-theme="anton-forge"] .hint,
+html[data-user-theme="anton-forge"] .empty,
+html[data-user-theme="anton-forge"] .search input,
+html[data-user-theme="anton-forge"] .fields input,
+html[data-user-theme="anton-forge"] .fields select{color:#F5DFB8}
+html[data-user-theme="anton-forge"] .search{background:#231B17;color:#C4A882;box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32}
+html[data-user-theme="anton-forge"] .ghostcard{background:#2A1F1A;border:2px dashed #9A6E32}
+html[data-user-theme="anton-forge"] .empty b{color:#F5DFB8}
+html[data-user-theme="anton-forge"] .cgroup,
+html[data-user-theme="anton-forge"] .cancelbtn{background:#2A1F1A;color:#F5DFB8}
+html[data-user-theme="anton-forge"] .cbtn{color:#F0C264}
+html[data-user-theme="anton-forge"] .lookstack .peek{background:#9A6E32}
