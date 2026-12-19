@@ -287,7 +287,7 @@ body.loading .skeleton{display:block}
 
 /* «Праздник»: Dec 14–Jan 15, or NY_FORCE. Assets live in assets/ny/. */
 .header-sprig,.header-flake,.title-snow,.garland,#ny-salute{display:none}
-html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=32") center/cover no-repeat}
+html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=33") center/cover no-repeat}
 html.ny .garland{display:block;position:relative;width:calc(100% + 12px);margin:-2px 0 8px -6px;aspect-ratio:600/52;pointer-events:none;overflow:visible}
 html.ny .garland::after{content:"";position:absolute;left:6%;right:6%;top:62%;height:36px;pointer-events:none;z-index:0;
   background:radial-gradient(ellipse at 50% 0%, rgba(248,215,176,.55), rgba(224,122,120,.16) 46%, transparent 72%)}
@@ -334,7 +334,7 @@ html.ny #searchBtn::after{content:"";position:absolute;inset:0;border-radius:22p
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);mask-composite:exclude}
 html.ny .charm{position:absolute;z-index:4;right:10px;top:26px;width:13px;height:13px;pointer-events:none;
-  background:url("assets/ny/header-snowflake.svg?v=32") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
+  background:url("assets/ny/header-snowflake.svg?v=33") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
 html.ny .charm::before{content:"";position:absolute;left:50%;top:-6px;width:5px;height:5px;margin-left:-3.5px;border:1px solid rgba(120,142,160,.55);border-radius:50%}
 #crumbs{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden;transform:translateZ(0)}
 html.ny .crumb{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;
@@ -376,7 +376,7 @@ html.asleep .garland .bulb i,html.asleep .garland .g-dim{animation-play-state:pa
 .ctx-rule{height:0;margin:8px 0 4px;border:0;border-top:1px solid rgba(60,60,67,.28)}
 .ctx-sec{padding:8px 16px 4px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--fg2);text-transform:uppercase}
 .ctx button.on{font-weight:600}
-.ctx-check{display:inline-block;width:16px;height:16px;margin-left:8px;vertical-align:-3px;background:url("assets/anton/sprites/icon_check.png?v=32") center/contain no-repeat;image-rendering:pixelated}
+.ctx-check{display:inline-block;width:16px;height:16px;margin-left:8px;vertical-align:-3px;background:url("assets/anton/sprites/icon_check.png?v=33") center/contain no-repeat;image-rendering:pixelated}
 
 /* ---------- Антон: утверждённые PNG-спрайты ---------- */
 html[data-user-theme="anton"],
@@ -402,20 +402,20 @@ html[data-user-theme="anton"] #antonWall{
 }
 html[data-user-theme="anton"] #antonWall i{position:absolute;image-rendering:pixelated}
 html[data-user-theme="anton"] .aw-tile{
-  inset:0;background-image:url("assets/anton/sprites/bg_wall_tile.png?v=32");
+  inset:0;background-image:url("assets/anton/sprites/bg_wall_tile.png?v=33");
   background-size:256px 256px;background-repeat:repeat;
 }
 html[data-user-theme="anton"] .aw-cap{display:none}
 html[data-user-theme="anton"] .aw-pillar{
   top:208px;bottom:48px;width:28px;z-index:2;
-  background-image:url("assets/anton/sprites/bg_pillar.png?v=32");
+  background-image:url("assets/anton/sprites/bg_pillar.png?v=33");
   background-size:28px 128px;background-repeat:repeat-y;
 }
 html[data-user-theme="anton"] .aw-pillar.left{left:0}
 html[data-user-theme="anton"] .aw-pillar.right{right:0;transform:scaleX(-1)}
 html[data-user-theme="anton"] .aw-arch{
   top:112px;width:96px;height:96px;z-index:3;
-  background-image:url("assets/anton/sprites/bg_arch_corner.png?v=32");
+  background-image:url("assets/anton/sprites/bg_arch_corner.png?v=33");
   background-size:96px 96px;background-repeat:no-repeat;
 }
 html[data-user-theme="anton"] .aw-arch.left{left:0}
@@ -423,7 +423,7 @@ html[data-user-theme="anton"] .aw-arch.right{right:0;transform:scaleX(-1)}
 html[data-user-theme="anton"] .aw-lintel{display:none}
 html[data-user-theme="anton"] .aw-ledge{
   top:56%;left:0;right:0;height:32px;z-index:1;
-  background-image:url("assets/anton/sprites/bg_ledge.png?v=32");
+  background-image:url("assets/anton/sprites/bg_ledge.png?v=33");
   background-size:128px 32px;background-repeat:repeat-x;
 }
 html[data-user-theme="anton"] body.is-open .aw-cap{
@@ -432,14 +432,14 @@ html[data-user-theme="anton"] body.is-open .aw-cap{
 html[data-user-theme="anton"] body.is-open .aw-arch,
 html[data-user-theme="anton"] body.is-open .aw-lintel{top:116px}
 html[data-user-theme="anton"] body.is-open .aw-lintel{
-  display:block;left:28px;right:28px;height:32px;z-index:4;
-  background-image:url("assets/anton/sprites/bg_ledge.png?v=32");
+  display:block;left:48px;right:48px;height:32px;z-index:2;
+  background-image:url("assets/anton/sprites/bg_ledge.png?v=33");
   background-size:128px 32px;background-repeat:repeat-x;
 }
 html[data-user-theme="anton"] body.is-open .aw-pillar{top:212px}
 html[data-user-theme="anton"] .aw-battle{
   left:0;right:0;bottom:0;width:100%;height:48px;z-index:5;
-  background-image:url("assets/anton/sprites/bg_battlement.png?v=32");
+  background-image:url("assets/anton/sprites/bg_battlement.png?v=33");
   background-size:128px 48px;background-repeat:repeat-x;background-position:bottom left;
 }
 html[data-user-theme="anton"] .scroller{z-index:1}
@@ -475,19 +475,25 @@ html[data-user-theme="anton"] h1{
   color:#efe4cc;text-shadow:0 2px 0 #121116;
 }
 html[data-user-theme="anton"] .tools{
-  display:flex;justify-content:flex-end;align-items:center;gap:8px;width:auto;margin:0 8px;padding:0 10px 0 96px;
-  box-sizing:border-box;height:60px;min-height:60px;
-  border:20px solid transparent;border-image:url("assets/anton/sprites/frame_header_bar.png?v=32") 10 fill / 20px;
+  display:flex;justify-content:flex-end;align-items:center;gap:8px;
+  width:auto;margin:0 8px;padding:0 6px 0 96px;
+  box-sizing:border-box;height:66px;min-height:66px;
+  border:14px solid transparent;
+  border-image:url("assets/anton/sprites/frame_header_bar.png?v=33") 10 fill / 14px;
   image-rendering:pixelated;background:#212328;
 }
 html[data-user-theme="anton"] .pill,
 html[data-user-theme="anton"] .pill.two{
-  background:transparent;border:0;box-shadow:none;clip-path:none;backdrop-filter:none;height:auto;border-radius:0;
+  background:transparent;border:0;box-shadow:none;clip-path:none;backdrop-filter:none;
+  height:auto;border-radius:0;padding:0;margin:0;
+  display:flex;align-items:center;gap:8px;
 }
 html[data-user-theme="anton"] .pill.one,
 html[data-user-theme="anton"] .pill.two button{
-  position:relative;width:52px;height:48px;border:16px solid transparent;
-  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px;
+  position:relative;display:flex;align-items:center;justify-content:center;
+  flex:0 0 46px;width:46px;height:46px;margin:0;padding:0;box-sizing:border-box;
+  border:12px solid transparent;
+  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=33") 8 fill / 12px;
   image-rendering:pixelated;background:transparent;box-shadow:none;
 }
 html[data-user-theme="anton"] #addBtn::after,
@@ -497,10 +503,10 @@ html[data-user-theme="anton"] .anton-close::after{
   content:"";position:absolute;inset:0;pointer-events:none;image-rendering:pixelated;
   background-repeat:no-repeat;background-position:center;background-size:24px 24px;
 }
-html[data-user-theme="anton"] #addBtn::after{background-image:url("assets/anton/sprites/icon_plus.png?v=32")}
-html[data-user-theme="anton"] #searchBtn::after{background-image:url("assets/anton/sprites/icon_search.png?v=32")}
-html[data-user-theme="anton"] #moreBtn::after{background-image:url("assets/anton/sprites/icon_dots.png?v=32")}
-html[data-user-theme="anton"] .anton-close::after{background-image:url("assets/anton/sprites/icon_close.png?v=32");background-size:22px 22px}
+html[data-user-theme="anton"] #addBtn::after{background-image:url("assets/anton/sprites/icon_plus.png?v=33")}
+html[data-user-theme="anton"] #searchBtn::after{background-image:url("assets/anton/sprites/icon_search.png?v=33")}
+html[data-user-theme="anton"] #moreBtn::after{background-image:url("assets/anton/sprites/icon_dots.png?v=33")}
+html[data-user-theme="anton"] .anton-close::after{background-image:url("assets/anton/sprites/icon_close.png?v=33");background-size:26px 26px}
 html[data-user-theme="anton"] .pill:active,
 html[data-user-theme="anton"] .pill.one:active,
 html[data-user-theme="anton"] .pill.two button:active{transform:translateY(2px)}
@@ -513,38 +519,41 @@ html[data-user-theme="anton"] #moreBtn{background-image:none}
 html[data-user-theme="anton"] .stack{margin-top:8px}
 html[data-user-theme="anton"] .card,
 html[data-user-theme="anton"] .stack .card{
-  overflow:visible;border-radius:0;padding:8px 10px;color:var(--card-fg, #efe4cc);
-  border:2px solid #121116;border-image:none;
-  background:var(--card-bg, #2e323c);background-clip:border-box;
-  image-rendering:pixelated;
-  box-shadow:
-    inset 3px 3px 0 var(--card-bevel-hi, #4e5563),
-    inset -3px -3px 0 var(--card-bevel-lo, #1a1b22),
-    0 -4px 10px rgba(0,0,0,0.55),
-    0 6px 0 rgba(12,11,16,0.75);
-  filter:none;
-  clip-path:polygon(5px 0, calc(100% - 5px) 0, 100% 5px, 100% calc(100% - 5px), calc(100% - 5px) 100%, 5px 100%, 0 calc(100% - 5px), 0 5px);
+  overflow:visible;border-radius:0;padding:0;color:var(--card-fg, #efe4cc);
+  background:transparent!important;
+  border:16px solid transparent;
+  border-image-slice:8 fill;border-image-width:16px;border-image-repeat:repeat;
+  image-rendering:pixelated;clip-path:none;
+  box-shadow:none;
+  filter:drop-shadow(0 5px 0 rgba(12,11,16,0.75)) drop-shadow(0 -3px 6px rgba(0,0,0,0.45));
 }
+html[data-user-theme="anton"] .card[data-anton-plate="crimson"]{border-image-source:url("assets/anton/sprites/card_plate_crimson.png?v=33")}
+html[data-user-theme="anton"] .card[data-anton-plate="navy"]{border-image-source:url("assets/anton/sprites/card_plate_navy.png?v=33")}
+html[data-user-theme="anton"] .card[data-anton-plate="forest"]{border-image-source:url("assets/anton/sprites/card_plate_forest.png?v=33")}
+html[data-user-theme="anton"] .card[data-anton-plate="gold"]{border-image-source:url("assets/anton/sprites/card_plate_gold.png?v=33")}
+html[data-user-theme="anton"] .card[data-anton-plate="bronze"]{border-image-source:url("assets/anton/sprites/card_plate_bronze.png?v=33")}
+html[data-user-theme="anton"] .card[data-anton-plate="slate"]{border-image-source:url("assets/anton/sprites/card_plate_slate.png?v=33")}
+html[data-user-theme="anton"] .card[data-anton-plate="parchment"]{border-image-source:url("assets/anton/sprites/card_plate_parchment.png?v=33")}
 html[data-user-theme="anton"] .stack .card{margin-bottom:-88px}
 html[data-user-theme="anton"] .stack .card:last-child{margin-bottom:0}
 html[data-user-theme="anton"] .rivet{
   display:block;position:absolute;width:14px;height:14px;z-index:6;pointer-events:none;
-  background:url("assets/anton/sprites/rivet_gold.png?v=32") center/14px 14px no-repeat;
+  background:url("assets/anton/sprites/rivet_gold.png?v=33") center/14px 14px no-repeat;
   image-rendering:pixelated;
 }
-html[data-user-theme="anton"] .rivet.tl{top:7px;left:7px}
-html[data-user-theme="anton"] .rivet.tr{top:7px;right:7px}
-html[data-user-theme="anton"] .rivet.bl{bottom:7px;left:7px}
-html[data-user-theme="anton"] .rivet.br{bottom:7px;right:7px}
+html[data-user-theme="anton"] .rivet.tl{top:-5px;left:-5px}
+html[data-user-theme="anton"] .rivet.tr{top:-5px;right:-5px}
+html[data-user-theme="anton"] .rivet.bl{bottom:-5px;left:-5px}
+html[data-user-theme="anton"] .rivet.br{bottom:-5px;right:-5px}
 html[data-user-theme="anton"] .nline{
-  display:flex;align-items:center;gap:6px;margin-left:58px;min-width:0;height:34px;
-  position:relative;top:8px;
+  display:flex;align-items:center;gap:6px;margin-left:52px;min-width:0;height:34px;
+  position:relative;top:6px;
 }
 html[data-user-theme="anton"] .card::before,
 html[data-user-theme="anton"] .card::after{display:none}
 html[data-user-theme="anton"] .card:not(.dragging):active{filter:brightness(.96)}
 html[data-user-theme="anton"] .kicon{
-  display:block;position:absolute;left:26px;top:16px;width:34px;height:34px;z-index:4;
+  display:block;position:absolute;left:14px;top:8px;width:34px;height:34px;z-index:4;
   image-rendering:pixelated;object-fit:contain;
 }
 html[data-user-theme="anton"] .stack .card .nm{
@@ -574,10 +583,10 @@ html[data-user-theme="anton"] .stack .card:last-child .fmt{
 }
 html[data-user-theme="anton"] .stack .card.open{
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 12px;height:144px;width:300px;gap:8px;
+  padding:0 4px;height:144px;width:300px;gap:4px;
 }
 html[data-user-theme="anton"] .stack .card.open .nm{
-  display:block;margin:0;max-width:none;font-size:22px;line-height:28px;font-weight:700;
+  display:block;margin:0;max-width:none;font-size:20px;line-height:26px;font-weight:700;
   white-space:nowrap;overflow:hidden;letter-spacing:0;
 }
 html[data-user-theme="anton"] .stack .card.open .kicon{
@@ -598,11 +607,12 @@ html[data-user-theme="anton"] .stack .card .fmt{
 html[data-user-theme="anton"] .card.open .tail{display:none}
 html[data-user-theme="anton"] .card.mini .tail{display:none}
 html[data-user-theme="anton"] .stack .card.open .fmt{
-  position:static;left:auto;right:auto;top:auto;bottom:auto;padding:7px 8px;font-size:15px;font-weight:700;
+  position:static;left:auto;right:auto;top:auto;bottom:auto;padding:2px 6px;font-size:15px;font-weight:700;
   transform:none;flex:none;
   min-width:0;line-height:18px;
-  border:2px solid #121116;border-image:none;background:#5e4228;
-  box-shadow:inset 2px 2px 0 #9e7647, inset -2px -2px 0 #47311e;
+  border:8px solid transparent;
+  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=33") 8 fill / 8px;
+  box-shadow:none;background:transparent;
   image-rendering:pixelated;color:#efe4cc;
 }
 html[data-user-theme="anton"] .card.dark,
@@ -621,17 +631,18 @@ html[data-user-theme="anton"] body.is-open .stack .card:not(.open){
 }
 html[data-user-theme="anton"] .anton-close{
   display:block;position:fixed;top:16px;right:14px;z-index:170;
-  width:46px;height:48px;border:16px solid transparent;
-  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px;
+  width:48px;height:48px;border:12px solid transparent;
+  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=33") 8 fill / 12px;
   background:transparent;image-rendering:pixelated;
 }
 html[data-user-theme="anton"] .pass{
-  background:transparent;padding:0;border-radius:0;border:24px solid transparent;
-  border-image:url("assets/anton/sprites/frame_barcode.png?v=32") 12 fill / 24px;
+  background:transparent;padding:0;border-radius:0;border:16px solid transparent;
+  border-image:url("assets/anton/sprites/frame_barcode.png?v=33") 12 fill / 16px;
   image-rendering:pixelated;box-shadow:none;
+  filter:drop-shadow(0 6px 0 rgba(12,11,16,0.75));
 }
 html[data-user-theme="anton"] body.is-open:not(.land-open) .pass{
-  width:300px;height:220px;box-sizing:border-box;
+  width:300px;height:236px;box-sizing:border-box;
 }
 html[data-user-theme="anton"] .panel,
 html[data-user-theme="anton"] .lookpanel{
@@ -667,12 +678,12 @@ html[data-user-theme="anton"] #viewer .actions #delBtn{
 html[data-user-theme="anton"] #editBtn,
 html[data-user-theme="anton"] #closeOpenBtn{
   color:#efe4cc;border:16px solid transparent;
-  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px;
+  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=33") 8 fill / 16px;
   image-rendering:pixelated;background:transparent;text-shadow:0 2px 0 #121116;
 }
 html[data-user-theme="anton"] #delBtn{
   color:#efe4cc;border:16px solid transparent;
-  border-image:url("assets/anton/sprites/frame_button_danger.png?v=32") 8 fill / 16px;
+  border-image:url("assets/anton/sprites/frame_button_danger.png?v=33") 8 fill / 16px;
   image-rendering:pixelated;background:transparent;text-shadow:0 2px 0 #121116;
 }
 html[data-user-theme="anton"] .text:active{transform:translateY(2px)}
@@ -681,13 +692,17 @@ html[data-user-theme="anton"] .sheet,
 html[data-user-theme="anton"] .ctx{
   background:transparent;color:#efe4cc;border-radius:0;
   border:26px solid transparent;
-  border-image:url("assets/anton/sprites/frame_modal.png?v=32") 13 fill / 26px;
+  border-image:url("assets/anton/sprites/frame_modal.png?v=33") 13 fill / 26px;
   image-rendering:pixelated;box-shadow:none;
 }
 html[data-user-theme="anton"] .sheet{
   width:min(336px, calc(100vw - 24px));max-width:336px;max-height:calc(100vh - 48px);
-  overflow:auto;padding:8px 6px 10px;position:relative;
+  overflow:auto;padding:2px 6px 64px;position:relative;
+  border:20px solid transparent;
+  border-image:url("assets/anton/sprites/frame_modal.png?v=33") 13 fill / 20px;
+  scrollbar-width:none;
 }
+html[data-user-theme="anton"] .sheet::-webkit-scrollbar{display:none}
 html[data-user-theme="anton"] #editor .card.mini,
 html[data-user-theme="anton"] #editor .artgroup{display:none!important}
 html[data-user-theme="anton"] .group,
@@ -700,7 +715,7 @@ html[data-user-theme="anton"] .formhead h3{
   font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:700;font-size:22px;color:#efe4cc;text-align:center;text-shadow:0 2px 0 #121116;
 }
 html[data-user-theme="anton"] .formhead{display:block;margin:0 0 8px}
-html[data-user-theme="anton"] #editor .sheet{position:relative;padding-bottom:68px}
+html[data-user-theme="anton"] #editor .sheet{position:relative;padding-bottom:64px}
 html[data-user-theme="anton"] #editor .formhead{position:static}
 html[data-user-theme="anton"] .formhead .text{
   display:inline-flex;align-items:center;justify-content:center;
@@ -708,11 +723,11 @@ html[data-user-theme="anton"] .formhead .text{
   font-size:18px;font-weight:700;color:#efe4cc;text-shadow:0 2px 0 #121116;
   border:16px solid transparent;image-rendering:pixelated;background:transparent;
 }
-html[data-user-theme="anton"] #edSave{left:4px;border-image:url("assets/anton/sprites/frame_button_save.png?v=32") 8 fill / 16px}
-html[data-user-theme="anton"] #edCancel{right:4px;border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px}
+html[data-user-theme="anton"] #edSave{left:4px;border-image:url("assets/anton/sprites/frame_button_save.png?v=33") 8 fill / 16px}
+html[data-user-theme="anton"] #edCancel{right:4px;border-image:url("assets/anton/sprites/frame_button_bronze.png?v=33") 8 fill / 16px}
 html[data-user-theme="anton"] .anton-edx{
-  display:block;position:absolute;top:2px;right:2px;width:24px;height:24px;
-  background:url("assets/anton/sprites/icon_close.png?v=32") center/24px 24px no-repeat;image-rendering:pixelated;
+  display:block;position:absolute;top:4px;right:4px;width:26px;height:26px;
+  background:url("assets/anton/sprites/icon_close.png?v=33") center/26px 26px no-repeat;image-rendering:pixelated;
 }
 html[data-user-theme="anton"] #editor .fields{
   background:transparent;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.85fr);gap:6px 8px;
@@ -728,8 +743,8 @@ html[data-user-theme="anton"] .fields label span{width:auto;font-size:17px;font-
 html[data-user-theme="anton"] .fields input,
 html[data-user-theme="anton"] .fields select,
 html[data-user-theme="anton"] .search input{
-  color:#efe4cc;background:#1e2027;border:2px solid #9e7647;padding:0 12px;height:40px;min-height:40px;
-  box-shadow:0 0 0 2px #121116, inset 0 2px 0 #121116;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-size:16px;font-weight:500;
+  color:#efe4cc;background:#1e2027;border:2px solid #9e7647;outline:2px solid #121116;padding:0 12px;height:40px;min-height:40px;
+  box-shadow:inset 2px 2px 0 #121116, inset -2px -2px 0 #363940;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-size:16px;font-weight:500;
 }
 html[data-user-theme="anton"] .fields input#fDisp,
 html[data-user-theme="anton"] .fields input#fNum{font-variant-numeric:tabular-nums}
@@ -738,7 +753,7 @@ html[data-user-theme="anton"] .anton-scan button,
 html[data-user-theme="anton"] .anton-scan label{
   flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
   color:#efe4cc;position:relative;font-weight:600;font-size:16px;text-shadow:0 2px 0 #121116;height:44px;min-height:44px;white-space:nowrap;
-  border:16px solid transparent;border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px;
+  border:16px solid transparent;border-image:url("assets/anton/sprites/frame_button_bronze.png?v=33") 8 fill / 16px;
   image-rendering:pixelated;background:transparent;
 }
 html[data-user-theme="anton"] .anton-scan img{width:24px;height:24px;image-rendering:pixelated}
@@ -750,16 +765,19 @@ html[data-user-theme="anton"] .anton-swatches{
 }
 html[data-user-theme="anton"] .anton-swatches button,
 html[data-user-theme="anton"] .colors button{
-  width:38px;height:38px;flex:none;aspect-ratio:auto;border-radius:0;border:2px solid #121116;
+  width:36px;height:36px;flex:none;aspect-ratio:auto;border-radius:0;border:2px solid #121116;
   box-shadow:inset 0 3px 0 rgba(239,228,204,.32), inset 0 -3px 0 rgba(18,17,22,.45), 0 2px 0 #121116;
+  clip-path:polygon(3px 0, calc(100% - 3px) 0, 100% 3px, 100% calc(100% - 3px), calc(100% - 3px) 100%, 3px 100%, 0 calc(100% - 3px), 0 3px);
 }
 html[data-user-theme="anton"] .anton-swatches button.on,
-html[data-user-theme="anton"] .colors button.on{box-shadow:0 0 0 2px #f2d99b,0 0 0 4px #121116;transform:scale(1.08)}
+html[data-user-theme="anton"] .colors button.on{outline:2px solid #f2d99b;outline-offset:-4px;transform:none;box-shadow:none}
 html[data-user-theme="anton"] .anton-swatches button.on::after,
 html[data-user-theme="anton"] .colors button.on::after{display:none}
 html[data-user-theme="anton"] .ctx{
-  width:276px;min-width:276px;max-width:276px;backdrop-filter:none;padding:10px 14px;z-index:120;left:auto;
-  top:110px;right:12px;
+  width:260px;min-width:260px;max-width:260px;backdrop-filter:none;padding:4px 8px;z-index:120;left:auto;
+  top:118px;right:10px;
+  border:18px solid transparent;
+  border-image:url("assets/anton/sprites/frame_modal.png?v=33") 13 fill / 18px;
 }
 html[data-user-theme="anton"] .ctx button{
   display:flex;justify-content:space-between;align-items:center;
@@ -773,14 +791,14 @@ html[data-user-theme="anton"] .ctx-sec{
   color:#e0b96d;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;text-transform:none;
   font-size:15px;font-weight:600;padding:6px 4px 2px;
 }
-html[data-user-theme="anton"] .ctx-rule{border:0;height:2px;background:#9e7647;margin:6px 4px}
+html[data-user-theme="anton"] .ctx-rule{border:0;margin:6px 0;height:2px;background:#9e7647}
 html[data-user-theme="anton"] .cgroup,
 html[data-user-theme="anton"] .cancelbtn,
 html[data-user-theme="anton"] .cancel,
 html[data-user-theme="anton"] .toast,
 html[data-user-theme="anton"] .bkoffer{
   background:transparent;color:#efe4cc;border-radius:0;
-  border:26px solid transparent;border-image:url("assets/anton/sprites/frame_modal.png?v=32") 13 fill / 26px;
+  border:26px solid transparent;border-image:url("assets/anton/sprites/frame_modal.png?v=33") 13 fill / 26px;
   image-rendering:pixelated;backdrop-filter:none;
 }
 html[data-user-theme="anton"] .cbtn{color:#e0b96d;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:600}
@@ -804,6 +822,6 @@ html[data-user-theme="anton"] .opt b{font-size:16px;font-weight:600}
 html[data-user-theme="anton"] .opt small{color:#c9b28e;font-weight:500}
 html[data-user-theme="anton"] .primary{
   color:#efe4cc;border:16px solid transparent;border-radius:0;
-  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=32") 8 fill / 16px;
+  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=33") 8 fill / 16px;
   image-rendering:pixelated;background:transparent;font-weight:600;
 }

@@ -1,5 +1,5 @@
 'use strict';
-const APP_V = 32;
+const APP_V = 33;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 const THEME_KEY = 'kartochki_profile_theme';
@@ -165,6 +165,7 @@ function antonIcon(c){
   if(ANTON_ICON_SEED[name]) return ANTON_ICON_SEED[name];
   return ANTON_ICONS[hash(String((c&&c.id)||'')+'|'+name)%ANTON_ICONS.length];
 }
+const ANTON_PLATE={'#63292a':'crimson','#263852':'navy','#2e452b':'forest','#9e7647':'gold','#5e4228':'bronze','#2e323c':'slate','#dfd0b2':'parchment'};
 function displayColor(c){
   if(!isAnton()) return (c && c.color) || PALETTE[0];
   const col=String((c&&c.color)||'').toLowerCase();
@@ -186,21 +187,21 @@ function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=32" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=33" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY || isAnton()) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=32">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=33">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=32`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=33`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
-  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=32">`:'';
+  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=33">`:'';
   const rivets=isAnton()&&!has?'<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i>':'';
   const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:(isAnton()?`${anton}<div class="nline"><div class="nm">${name}</div>${tailOf(v)}</div>`:`${anton}<div class="nm">${name}</div>`);
   return `${bg}${rivets}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${isAnton()&&!has?'':tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
@@ -208,6 +209,8 @@ function faceHTML(v, has){
 function mountCard(el, v){
   const has=!!(v.mode==='image' && v.url), color=v.color||PALETTE[0];
   el.style.background=isAnton() && !has ? color : grad(color);
+  if(isAnton()) el.dataset.antonPlate=ANTON_PLATE[String(color||'').toLowerCase()]||'slate';
+  else delete el.dataset.antonPlate;
   if(isAnton() && !has){
     const tone=ANTON_TONE[String(color).toLowerCase()]||ANTON_TONE['#2e323c'];
     el.style.setProperty('--card-bg', color);
@@ -350,11 +353,11 @@ $('#searchBtn').onclick=()=>{ document.body.classList.add('searching'); setTimeo
 $('#searchCancel').onclick=()=>{ document.body.classList.remove('searching'); $('#search').value=''; $('#search').blur(); render(); };
 $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.className='ctx';
   m.innerHTML=`<button data-a="add">Добавить карту</button><button data-a="auto">Сортировать по частоте</button><button data-a="bsave">${isAnton()?'Резервная копия':'Сохранить копию'}</button><button data-a="bload">Восстановить из копии</button>`
-    +`<div class="ctx-rule" role="separator"></div><div class="ctx-sec">Оформление</div>`
+    +`<div class="ctx-rule" role="separator"></div><div class="ctx-sec">Оформление:</div>`
     +THEME_OPTS.map(([id,lab])=>`<button type="button" data-a="theme" data-theme="${id}" class="${PROFILE===id?'on':''}">${lab}${PROFILE===id?'<i class="ctx-check" aria-hidden="true"></i>':''}</button>`).join('');
   prepBackup();
   const r=e.currentTarget.getBoundingClientRect(); m.style.left='auto'; m.style.transformOrigin='top right';
-  if(isAnton()){ m.style.right='12px'; m.style.top='110px'; }
+  if(isAnton()){ m.style.right='10px'; m.style.top='118px'; }
   else { m.style.right=Math.max(8, innerWidth-r.right)+'px'; m.style.top=(r.bottom+8)+'px'; }
   m.onclick=ev=>{ const b=ev.target.closest('button'); if(!b) return; const a=b.dataset.a;
     if(a==='theme'){ setProfileTheme(b.dataset.theme); closeCtx(); return; }

@@ -60,7 +60,7 @@ test('settings menu has a divider and exactly Nastya and Anton', async ({ page }
   expect(start.stored === null || start.stored === 'nastya').toBe(true);
 
   await openMore(page);
-  await expect(page.locator('.ctx-sec', { hasText: 'Оформление' })).toBeVisible();
+  await expect(page.locator('.ctx-sec', { hasText: 'Оформление:' })).toBeVisible();
   const labels = await page.locator('.ctx button[data-theme]').allTextContents();
   expect(labels.map(s => s.replace(/\s+/g, ' ').trim())).toEqual(['Настя', 'Антон']);
   await expect(page.locator('.ctx-rule')).toBeVisible();
@@ -185,6 +185,24 @@ test('Anton open card keeps a white code panel and a clean landscape', async ({ 
   expect(land.others).toBe(0);
   expect(land.panelH).toBeLessThanOrEqual(land.cardH + 2);
   expect(land.scroll).toBeLessThanOrEqual(land.inner);
+});
+
+test('Anton header buttons share one row, size, and gap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page);
+  await pickTheme(page, 'Антон');
+  const boxes = await page.evaluate(() => ['#addBtn', '#searchBtn', '#moreBtn'].map(sel => {
+    const r = document.querySelector(sel).getBoundingClientRect();
+    return { top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height), left: Math.round(r.left), right: Math.round(r.right) };
+  }));
+  expect(boxes[0].top).toBe(boxes[1].top);
+  expect(boxes[1].top).toBe(boxes[2].top);
+  for (const box of boxes) {
+    expect(box.width).toBe(46);
+    expect(box.height).toBe(46);
+  }
+  expect(boxes[1].left - boxes[0].right).toBe(8);
+  expect(boxes[2].left - boxes[1].right).toBe(8);
 });
 
 test('seed cards keep distinct knight icons after frequency sort', async ({ page }) => {
