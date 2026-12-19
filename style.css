@@ -282,7 +282,7 @@ body.loading .skeleton{display:block}
 
 /* «Праздник»: Dec 14–Jan 15, or NY_FORCE. Assets live in assets/ny/. */
 .header-sprig,.header-flake,.title-snow,.garland,#ny-salute{display:none}
-html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=31") center/cover no-repeat}
+html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=32") center/cover no-repeat}
 html.ny .garland{display:block;position:relative;width:calc(100% + 12px);margin:-2px 0 8px -6px;aspect-ratio:600/52;pointer-events:none;overflow:visible}
 html.ny .garland::after{content:"";position:absolute;left:6%;right:6%;top:62%;height:36px;pointer-events:none;z-index:0;
   background:radial-gradient(ellipse at 50% 0%, rgba(248,215,176,.55), rgba(224,122,120,.16) 46%, transparent 72%)}
@@ -329,7 +329,7 @@ html.ny #searchBtn::after{content:"";position:absolute;inset:0;border-radius:22p
   -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);mask-composite:exclude}
 html.ny .charm{position:absolute;z-index:4;right:10px;top:26px;width:13px;height:13px;pointer-events:none;
-  background:url("assets/ny/header-snowflake.svg?v=31") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
+  background:url("assets/ny/header-snowflake.svg?v=32") center/contain no-repeat;filter:drop-shadow(0 1px 0 rgba(90,112,130,.28))}
 html.ny .charm::before{content:"";position:absolute;left:50%;top:-6px;width:5px;height:5px;margin-left:-3.5px;border:1px solid rgba(120,142,160,.55);border-radius:50%}
 #crumbs{position:fixed;inset:0;z-index:140;pointer-events:none;overflow:hidden;transform:translateZ(0)}
 html.ny .crumb{position:absolute;left:0;top:0;border-radius:50%;pointer-events:none;will-change:transform,opacity;
@@ -355,24 +355,30 @@ html.ny .flake.near{opacity:1}
 }
 html.asleep .garland .bulb i,html.asleep .garland .g-dim{animation-play-state:paused}
 
-/* Profile marks stay hidden on Настя so the default header is unchanged. */
-.mark{display:none}
+/* Local OFL pixel fonts. Runtime never talks to a font CDN. */
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/pixelify-sans-cyrillic.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:400;font-display:swap;src:url("assets/fonts/pixelify-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/pixelify-sans-cyrillic.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Pixelify Sans";font-style:normal;font-weight:700;font-display:swap;src:url("assets/fonts/pixelify-sans-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Tektur";font-style:normal;font-weight:500;font-display:swap;src:url("assets/fonts/tektur-cyrillic.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Tektur";font-style:normal;font-weight:500;font-display:swap;src:url("assets/fonts/tektur-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 
-/* ---------- Антон: shared pixel chrome ---------- */
-html[data-user-theme^="anton-"]{
-  --spring:cubic-bezier(.2,.8,.2,1);
-}
+.mark,.anton-decor,.battlements,.crest{display:none}
+.ctx-rule{height:0;margin:8px 0 4px;border:0;border-top:1px solid rgba(60,60,67,.28)}
+.ctx-sec{padding:8px 16px 4px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--fg2);text-transform:uppercase}
+
+/* ---------- Антон: shared 16-bit chrome ---------- */
+html[data-user-theme^="anton-"]{--spring:cubic-bezier(.2,.8,.2,1)}
 html[data-user-theme^="anton-"] body{
-  font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
-  -webkit-font-smoothing:none;
-  font-feature-settings:normal;
+  font-family:"Pixelify Sans",ui-sans-serif,system-ui,sans-serif;
+  -webkit-font-smoothing:none;font-feature-settings:normal;
 }
 html[data-user-theme^="anton-"] h1{
-  display:flex;align-items:center;gap:8px;font-size:26px;letter-spacing:.02em;font-weight:700;
+  display:flex;align-items:center;gap:8px;margin:0;font-family:"Pixelify Sans",sans-serif;
+  font-size:32px;font-weight:700;letter-spacing:.01em;line-height:1.05;
 }
 html[data-user-theme^="anton-"] .mark{
-  display:block;width:16px;height:16px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;
-  fill:none;stroke:none;
+  display:block;width:32px;height:32px;flex:none;image-rendering:pixelated;image-rendering:crisp-edges;
 }
 html[data-user-theme="anton-iron"] .mark-codex,
 html[data-user-theme="anton-iron"] .mark-forge,
@@ -380,321 +386,264 @@ html[data-user-theme="anton-codex"] .mark-iron,
 html[data-user-theme="anton-codex"] .mark-forge,
 html[data-user-theme="anton-forge"] .mark-iron,
 html[data-user-theme="anton-forge"] .mark-codex{display:none}
-html[data-user-theme^="anton-"] .titlebar{
-  padding:8px 10px;margin:4px 0 12px;
+html[data-user-theme^="anton-"] .anton-decor{display:block;position:relative;height:0;pointer-events:none}
+html[data-user-theme^="anton-"] .torch,
+html[data-user-theme^="anton-"] .sign-banner,
+html[data-user-theme^="anton-"] .pennants{display:none}
+html[data-user-theme^="anton-"] .torch{position:absolute;top:-52px;width:28px;height:40px}
+html[data-user-theme^="anton-"] .torch img{position:absolute;inset:0;width:28px;height:40px;image-rendering:pixelated}
+html[data-user-theme^="anton-"] .torch .f2{opacity:0;animation:torchflick .7s steps(2) infinite}
+html[data-user-theme^="anton-"] .torch-l{left:2px}
+html[data-user-theme^="anton-"] .torch-r{right:2px}
+@keyframes torchflick{0%,49%{opacity:0}50%,100%{opacity:1}}
+html[data-user-theme^="anton-"] .titlebar{position:relative;padding:10px 12px;margin:8px 0 10px}
+html[data-user-theme^="anton-"] #addBtn svg,
+html[data-user-theme^="anton-"] #searchBtn svg,
+html[data-user-theme^="anton-"] #moreBtn svg{display:none}
+html[data-user-theme^="anton-"] #addBtn,
+html[data-user-theme^="anton-"] #searchBtn,
+html[data-user-theme^="anton-"] #moreBtn{
+  background-repeat:no-repeat;background-position:center;background-size:22px 22px;image-rendering:pixelated;
 }
+html[data-user-theme^="anton-"] #addBtn{background-image:url("assets/anton/icon-plus.svg?v=32")}
+html[data-user-theme^="anton-"] #searchBtn{background-image:url("assets/anton/icon-search.svg?v=32")}
+html[data-user-theme^="anton-"] #moreBtn{background-image:url("assets/anton/icon-more.svg?v=32")}
 html[data-user-theme^="anton-"] .pill,
-html[data-user-theme^="anton-"] .pill.one,
 html[data-user-theme^="anton-"] .search,
 html[data-user-theme^="anton-"] .sheet,
 html[data-user-theme^="anton-"] .group,
 html[data-user-theme^="anton-"] .ctx,
-html[data-user-theme^="anton-"] .csheet .cgroup,
-html[data-user-theme^="anton-"] .cancelbtn,
-html[data-user-theme^="anton-"] .ghostcard,
 html[data-user-theme^="anton-"] .card,
-html[data-user-theme^="anton-"] .card.mini,
 html[data-user-theme^="anton-"] .pass,
 html[data-user-theme^="anton-"] .panel,
 html[data-user-theme^="anton-"] .primary,
-html[data-user-theme^="anton-"] .cancel,
-html[data-user-theme^="anton-"] .artdel,
-html[data-user-theme^="anton-"] .seg,
-html[data-user-theme^="anton-"] .seg button,
-html[data-user-theme^="anton-"] .artthumb,
+html[data-user-theme^="anton-"] .text,
+html[data-user-theme^="anton-"] .ghostcard,
 html[data-user-theme^="anton-"] .toast,
-html[data-user-theme^="anton-"] .bkoffer,
-html[data-user-theme^="anton-"] .lookstack .peek,
-html[data-user-theme^="anton-"] .cropframe,
-html[data-user-theme^="anton-"] .cam .frame,
-html[data-user-theme^="anton-"] .colors button,
-html[data-user-theme^="anton-"] .opt i{
-  border-radius:0;
-}
+html[data-user-theme^="anton-"] .bkoffer{border-radius:0}
 html[data-user-theme^="anton-"] .card,
-html[data-user-theme^="anton-"] .stack .card{
-  overflow:hidden;border-radius:0;
-}
+html[data-user-theme^="anton-"] .stack .card{overflow:hidden;border-radius:0}
 html[data-user-theme^="anton-"] .card::after,
 html[data-user-theme^="anton-"] .tw,
 html[data-user-theme^="anton-"] .sheen,
 html[data-user-theme^="anton-"] .charm,
 html[data-user-theme^="anton-"] .hole{display:none}
+html[data-user-theme^="anton-"] .crest{
+  display:block;position:absolute;left:14px;top:12px;width:20px;height:18px;z-index:4;
+  background:url("assets/anton/crest.svg?v=32") center/contain no-repeat;image-rendering:pixelated;
+}
+html[data-user-theme^="anton-"] .card .nm{margin-left:26px;font-family:"Pixelify Sans",sans-serif;font-weight:700;font-size:20px;line-height:1.15}
+html[data-user-theme^="anton-"] .card .fmt,
+html[data-user-theme^="anton-"] .card .tail,
+html[data-user-theme^="anton-"] .numrow .copy{
+  font-family:"Tektur",ui-sans-serif,sans-serif;font-variant-numeric:tabular-nums;font-weight:500;
+}
 html[data-user-theme^="anton-"] .card .nm,
 html[data-user-theme^="anton-"] .card .fmt,
-html[data-user-theme^="anton-"] .card .tail{
-  text-shadow:0 1px 0 rgba(0,0,0,.6);
-}
+html[data-user-theme^="anton-"] .card .tail{text-shadow:1px 1px 0 rgba(0,0,0,.85)}
 html[data-user-theme^="anton-"] .card.dark .nm,
 html[data-user-theme^="anton-"] .card.dark .fmt,
-html[data-user-theme^="anton-"] .card.dark .tail{text-shadow:none}
+html[data-user-theme^="anton-"] .card.dark .tail{text-shadow:none;color:#2A1810}
 html[data-user-theme^="anton-"] .panel,
-html[data-user-theme^="anton-"] .lookpanel{
-  background:#FFFFFF!important;border-radius:0;color:#000;
-  box-shadow:none;
-}
+html[data-user-theme^="anton-"] .lookpanel{background:#FFFFFF!important;border-radius:0;color:#000;box-shadow:none}
 html[data-user-theme^="anton-"] .codebox canvas{background:#FFFFFF}
 html[data-user-theme^="anton-"] .numrow .copy,
-html[data-user-theme^="anton-"] .numrow .copy span{color:#000000}
+html[data-user-theme^="anton-"] .numrow .copy span,
 html[data-user-theme^="anton-"] .numrow .copy svg{color:#000000}
-html[data-user-theme^="anton-"] .vempty{color:#333}
-html[data-user-theme^="anton-"] .ctx{min-width:228px;backdrop-filter:none;-webkit-backdrop-filter:none}
-html[data-user-theme^="anton-"] .ctx-sec{
-  padding:10px 16px 6px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
-}
-html[data-user-theme^="anton-"] .ctx button{min-height:44px;font-size:16px}
+html[data-user-theme^="anton-"] .ctx{min-width:236px;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-user-theme^="anton-"] .ctx-sec{font-family:"Pixelify Sans",sans-serif;font-size:13px}
+html[data-user-theme^="anton-"] .ctx button{min-height:44px;font-family:"Pixelify Sans",sans-serif;font-size:16px}
 html[data-user-theme^="anton-"] .ctx button.on{font-weight:700}
-html[data-user-theme^="anton-"] .ctx button.on::after{content:" ◆";float:right}
-html[data-user-theme^="anton-"] .text{min-height:44px;padding:10px 12px}
-html[data-user-theme^="anton-"] .grabber{border-radius:0;height:4px}
-html[data-user-theme^="anton-"] .card.has-bg .brand,
-html[data-user-theme^="anton-"] .card.has-bg .fmt,
-html[data-user-theme^="anton-"] .card.has-bg .tail{border-radius:0}
-html[data-user-theme^="anton-"] .skeleton i{border-radius:0}
+html[data-user-theme^="anton-"] .text{min-height:44px;padding:10px 14px;font-family:"Pixelify Sans",sans-serif;font-weight:700}
+html[data-user-theme^="anton-"] .pill:active,
+html[data-user-theme^="anton-"] .text:active{transform:translateY(2px)}
+html[data-user-theme^="anton-"] .battlements{
+  display:block;position:fixed;left:0;right:0;bottom:0;height:24px;z-index:2;pointer-events:none;
+  background:url("assets/anton/battlement.svg?v=32") bottom/32px 12px repeat-x;image-rendering:pixelated;
+}
 
-/* ctx section also exists on Настя — keep it quiet and readable there */
-.ctx-sec{padding:8px 16px 4px;font-size:12px;font-weight:600;letter-spacing:.04em;color:var(--fg2);text-transform:uppercase}
-.ctx button.on{font-weight:600;color:var(--accent)}
-
-/* ---------- anton-iron: Железный замок ---------- */
+/* ---------- anton-iron: Цитадель ---------- */
 html[data-user-theme="anton-iron"],
 html[data-user-theme="anton-iron"] body{
-  background-color:#18171F;color:#F0E6D2;color-scheme:dark;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='16' shape-rendering='crispEdges'%3E%3Crect width='32' height='16' fill='%2318171F'/%3E%3Crect x='1' y='1' width='14' height='6' fill='%231F1E28'/%3E%3Crect x='17' y='1' width='14' height='6' fill='%231F1E28'/%3E%3Crect x='9' y='9' width='14' height='6' fill='%231F1E28'/%3E%3Crect x='0' y='0' width='32' height='1' fill='%23121118'/%3E%3Crect x='0' y='8' width='32' height='1' fill='%23121118'/%3E%3Crect x='15' y='0' width='2' height='8' fill='%23121118'/%3E%3Crect x='7' y='8' width='2' height='8' fill='%23121118'/%3E%3Crect x='23' y='8' width='2' height='8' fill='%23121118'/%3E%3C/svg%3E");
-  background-size:32px 16px;
+  background-color:#16141C;color:#FFF6E5;color-scheme:dark;
+  background-image:url("assets/anton/stone.svg?v=32");background-size:32px 16px;image-rendering:pixelated;
 }
-html[data-user-theme="anton-iron"]{--bg:#18171F;--fg:#F0E6D2;--fg2:#B7B1A4;--sep:#0D0C12;--fill:#23222E;--fill2:#2C2B38;--accent:#C96A2B;--accent-soft:#3A2418}
+html[data-user-theme="anton-iron"]{--bg:#16141C;--fg:#FFF6E5;--fg2:#C8C4D4;--sep:#0B0A10;--fill:#1C1A24;--fill2:#2A2733;--accent:#E2B34B;--accent-soft:#2A2733}
+html[data-user-theme="anton-iron"] .torch{display:block}
 html[data-user-theme="anton-iron"] .titlebar{
-  background:#23222E;color:#F0E6D2;
-  box-shadow:0 0 0 2px #0E0D14,0 4px 0 #C99A3B,inset 0 2px 0 #3A3948;
+  background:#2A2733;color:#FFF6E5;
+  border:3px solid #0B0A10;
+  box-shadow:inset 0 3px 0 #9A97A8,inset 0 -4px 0 #1C1A24,0 6px 0 rgba(0,0,0,.75);
 }
-html[data-user-theme="anton-iron"] h1{color:#F0E6D2;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+html[data-user-theme="anton-iron"] h1{color:#F0C264;text-shadow:2px 2px 0 #0B0A10}
 html[data-user-theme="anton-iron"] .pill{
-  background:#353746;color:#F0E6D2;backdrop-filter:none;-webkit-backdrop-filter:none;
-  box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #4A4D5E,inset 2px 2px 0 #787E96,inset -2px -2px 0 #2A2C38;
+  background:#3A3648;color:#FFF6E5;backdrop-filter:none;
+  border:3px solid #0B0A10;box-shadow:inset 0 3px 0 #C8C4D4,inset 0 -4px 0 #1C1A24,0 4px 0 rgba(0,0,0,.7);
 }
-html[data-user-theme="anton-iron"] #addBtn{
-  background:#C96A2B;color:#FFF6E5;
-  box-shadow:0 0 0 2px #0D0C12,inset 0 2px 0 #E8924F,inset 0 -3px 0 #7A3A12;
-}
+html[data-user-theme="anton-iron"] #addBtn{background-color:#C46A22;box-shadow:inset 0 3px 0 #F0C264,inset 0 -4px 0 #7A2418,0 4px 0 #0B0A10}
 html[data-user-theme="anton-iron"] .card{
-  color:#F5EFE2;
-  box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 3px #4A4D5E,inset 3px 3px 0 #787E96,inset -3px -3px 0 #2E3140;
+  color:#FFF6E5;border:0;
+  border-image:url("assets/anton/frame-iron.svg?v=32") 16 fill / 14px stretch;
+  image-rendering:pixelated;
+  box-shadow:0 0 0 3px #0B0A10,inset 0 4px 0 #E2B34B,0 -8px 16px rgba(0,0,0,.75),0 8px 0 rgba(0,0,0,.55);
 }
-html[data-user-theme="anton-iron"] .card::before{
-  background:
-    linear-gradient(#E2B34B,#E2B34B) 0 0/6px 6px no-repeat,
-    linear-gradient(#E2B34B,#E2B34B) 100% 0/6px 6px no-repeat,
-    linear-gradient(#E2B34B,#E2B34B) 0 100%/6px 6px no-repeat,
-    linear-gradient(#E2B34B,#E2B34B) 100% 100%/6px 6px no-repeat;
-  box-shadow:none;border-radius:0;
-}
-html[data-user-theme="anton-iron"] .card.open{
-  box-shadow:0 0 0 2px #0D0C12,0 0 0 4px #E2B34B,inset 0 0 0 3px #4A4D5E,inset 3px 3px 0 #787E96;
-}
+html[data-user-theme="anton-iron"] .card::before{background:none;box-shadow:none}
+html[data-user-theme="anton-iron"] .card.open{box-shadow:0 0 0 3px #0B0A10,0 0 0 6px #E2B34B,0 10px 0 rgba(0,0,0,.7)}
 html[data-user-theme="anton-iron"] .pass{
-  background:#4A4D5E;padding:8px;
-  box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #787E96;
-  position:relative;
+  background:#2A2733;padding:14px 12px 12px;position:relative;
+  border:3px solid #0B0A10;
+  box-shadow:inset 0 3px 0 #E2B34B,inset 0 -4px 0 #1C1A24,0 0 18px rgba(240,194,100,.28);
 }
-html[data-user-theme="anton-iron"] .pass::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:
-    linear-gradient(#E2B34B,#E2B34B) 0 0/6px 6px no-repeat,
-    linear-gradient(#E2B34B,#E2B34B) 100% 0/6px 6px no-repeat,
-    linear-gradient(#E2B34B,#E2B34B) 0 100%/6px 6px no-repeat,
-    linear-gradient(#E2B34B,#E2B34B) 100% 100%/6px 6px no-repeat;
-}
-html[data-user-theme="anton-iron"] .text{color:#E8924F;text-shadow:0 1px 0 rgba(0,0,0,.6)}
-html[data-user-theme="anton-iron"] #editBtn{
-  background:#C96A2B;color:#FFF6E5;
-  box-shadow:0 0 0 2px #0D0C12,inset 0 2px 0 #E8924F,inset 0 -3px 0 #7A3A12;
-}
+html[data-user-theme="anton-iron"] #editBtn{background:#C46A22;color:#FFF6E5;border:3px solid #0B0A10;box-shadow:inset 0 3px 0 #F0C264,inset 0 -4px 0 #7A2418}
 html[data-user-theme="anton-iron"] #delBtn,
-html[data-user-theme="anton-iron"] .danger{color:#F0C8C8;background:#8F2D2D;box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #353746}
+html[data-user-theme="anton-iron"] .danger{background:#8A2326;color:#FFF6E5;border:3px solid #0B0A10;box-shadow:inset 0 3px 0 #D4454A,inset 0 -4px 0 #5A1A12}
 html[data-user-theme="anton-iron"] .ctx,
 html[data-user-theme="anton-iron"] .sheet,
-html[data-user-theme="anton-iron"] .group{background:#23222E;color:#F0E6D2;box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #4A4D5E}
-html[data-user-theme="anton-iron"] .ctx button{color:#F0E6D2}
-html[data-user-theme="anton-iron"] .ctx button.on{background:#C96A2B;color:#FFF6E5}
-html[data-user-theme="anton-iron"] .ctx-sec{color:#C99A3B}
+html[data-user-theme="anton-iron"] .group{background:#1C1A24;color:#FFF6E5;border:3px solid #0B0A10}
+html[data-user-theme="anton-iron"] .ctx button{color:#FFF6E5}
+html[data-user-theme="anton-iron"] .ctx button.on{background:#C46A22;color:#FFF6E5}
+html[data-user-theme="anton-iron"] .ctx-sec{color:#E2B34B}
+html[data-user-theme="anton-iron"] .ctx-rule{border-top:2px solid #E2B34B}
 html[data-user-theme="anton-iron"] .hint,
-html[data-user-theme="anton-iron"] .empty,
-html[data-user-theme="anton-iron"] .search input,
-html[data-user-theme="anton-iron"] .fields input,
-html[data-user-theme="anton-iron"] .fields select{color:#F0E6D2}
-html[data-user-theme="anton-iron"] .search{background:#1C1B24;color:#B7B1A4;box-shadow:0 0 0 2px #0D0C12,inset 0 0 0 2px #4A4D5E}
-html[data-user-theme="anton-iron"] .ghostcard{background:#23222E;border:2px dashed #4A4D5E}
-html[data-user-theme="anton-iron"] .empty b{color:#F0E6D2}
-html[data-user-theme="anton-iron"] .cgroup,
-html[data-user-theme="anton-iron"] .cancelbtn{background:#23222E;color:#F0E6D2}
-html[data-user-theme="anton-iron"] .cbtn{color:#E8924F}
-html[data-user-theme="anton-iron"] .lookstack .peek{background:#4A4D5E}
+html[data-user-theme="anton-iron"] .empty{color:#C8C4D4}
+html[data-user-theme="anton-iron"] .search{background:#1C1A24;color:#C8C4D4;border:3px solid #0B0A10}
+html[data-user-theme="anton-iron"] .empty b{color:#FFF6E5}
 
-/* ---------- anton-codex: Рыцарский кодекс ---------- */
+/* ---------- anton-codex: Таверна ---------- */
 html[data-user-theme="anton-codex"],
 html[data-user-theme="anton-codex"] body{
-  background-color:#EEDBB8;color:#2A1A0E;color-scheme:light;
-  background-image:
-    radial-gradient(ellipse at 50% 0%, transparent 42%, rgba(216,190,140,.92) 120%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'%3E%3Crect width='8' height='8' fill='%23EEDBB8'/%3E%3Crect x='1' y='2' width='1' height='1' fill='%23E4CE9F'/%3E%3Crect x='5' y='1' width='1' height='1' fill='%23E4CE9F'/%3E%3Crect x='3' y='5' width='1' height='1' fill='%23E4CE9F'/%3E%3Crect x='6' y='6' width='1' height='1' fill='%23E4CE9F'/%3E%3C/svg%3E");
-  background-size:auto,8px 8px;
+  background-color:#6B4423;color:#2A1810;color-scheme:light;
+  background-image:linear-gradient(180deg,rgba(244,210,122,.22),transparent 28%),url("assets/anton/oak.svg?v=32");
+  background-size:auto,32px 16px;image-rendering:pixelated;
 }
-html[data-user-theme="anton-codex"]{--bg:#EEDBB8;--fg:#2A1A0E;--fg2:#6A4A30;--sep:#7A4E2D;--fill:#F3E2C0;--fill2:#E4CE9F;--accent:#D69828;--accent-soft:#F3E2C0}
+html[data-user-theme="anton-codex"]{--bg:#6B4423;--fg:#2A1810;--fg2:#5A3921;--sep:#2A1810;--fill:#F3E2C0;--fill2:#E8C99A;--accent:#C46A22;--accent-soft:#E8C99A}
+html[data-user-theme="anton-codex"] .sign-banner{
+  display:block;position:absolute;left:50%;top:-8px;width:120px;height:42px;margin-left:-60px;
+  image-rendering:pixelated;z-index:0;
+}
 html[data-user-theme="anton-codex"] .titlebar{
-  background:#5A3921;color:#F8E9C8;
-  box-shadow:0 0 0 2px #2B190D,inset 0 3px 0 #734B2D,inset 0 -3px 0 #362011;
-  position:relative;
+  background:#7A4E2D;color:#F8E9C8;margin-top:18px;
+  border:3px solid #2A1810;
+  box-shadow:inset 0 3px 0 #C4925A,inset 0 -4px 0 #4A2C18,0 6px 0 rgba(0,0,0,.55);
 }
-html[data-user-theme="anton-codex"] .titlebar::before,
-html[data-user-theme="anton-codex"] .titlebar::after{
-  content:"";position:absolute;width:6px;height:6px;background:#9BA4B0;box-shadow:0 0 0 1px #2B190D;pointer-events:none;
-}
-html[data-user-theme="anton-codex"] .titlebar::before{left:4px;top:4px}
-html[data-user-theme="anton-codex"] .titlebar::after{right:4px;top:4px}
-html[data-user-theme="anton-codex"] h1{color:#F8E9C8;text-shadow:0 1px 0 rgba(0,0,0,.45)}
+html[data-user-theme="anton-codex"] h1{color:#F8E9C8;text-shadow:0 2px 0 #2A1810;position:relative;z-index:1}
 html[data-user-theme="anton-codex"] .pill{
-  background:#F3E2C0;color:#2A1A0E;backdrop-filter:none;-webkit-backdrop-filter:none;
-  box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #7A4E2D,inset 2px 2px 0 #A36B3F;
+  background:#C4925A;color:#2A1810;backdrop-filter:none;
+  border:3px solid #2A1810;box-shadow:inset 0 3px 0 #F3E2C0,inset 0 -4px 0 #5A3921,0 4px 0 rgba(0,0,0,.45);
 }
-html[data-user-theme="anton-codex"] #addBtn{
-  background:#D69828;color:#261508;
-  box-shadow:0 0 0 2px #3B2313,inset 0 2px 0 #E6B83A,inset 0 -3px 0 #8A5A14;
-}
+html[data-user-theme="anton-codex"] #addBtn{background-color:#C46A22;background-image:url("assets/anton/icon-plus-dark.svg?v=32")}
+html[data-user-theme="anton-codex"] #searchBtn{background-image:url("assets/anton/icon-search-dark.svg?v=32")}
+html[data-user-theme="anton-codex"] #moreBtn{background-image:url("assets/anton/icon-more-dark.svg?v=32")}
 html[data-user-theme="anton-codex"] .card{
-  box-shadow:0 0 0 2px #2B190D,inset 0 0 0 3px #7A4E2D,inset 3px 3px 0 #A36B3F,inset -3px -3px 0 #5A3921;
+  border-image:url("assets/anton/frame-oak.svg?v=32") 16 fill / 14px stretch;image-rendering:pixelated;
+  box-shadow:0 0 0 3px #2A1810,inset 0 4px 0 #F3E2C0,0 -8px 16px rgba(0,0,0,.55),0 8px 0 rgba(42,24,16,.45);
 }
-html[data-user-theme="anton-codex"] .card.dark{color:#2A1A0E}
-html[data-user-theme="anton-codex"] .card:not(.dark){color:#F8E9C8}
-html[data-user-theme="anton-codex"] .card:not(.dark) .nm,
-html[data-user-theme="anton-codex"] .card:not(.dark) .fmt,
-html[data-user-theme="anton-codex"] .card:not(.dark) .tail{text-shadow:0 1px 0 rgba(0,0,0,.55)}
+html[data-user-theme="anton-codex"] .card.dark{color:#2A1810}
+html[data-user-theme="anton-codex"] .card:not(.dark){color:#FFF6E5}
 html[data-user-theme="anton-codex"] .card::before{
-  background:
-    linear-gradient(#B5BFC9,#B5BFC9) 0 0/6px 6px no-repeat,
-    linear-gradient(#B5BFC9,#B5BFC9) 100% 0/6px 6px no-repeat,
-    linear-gradient(#B5BFC9,#B5BFC9) 0 100%/6px 6px no-repeat,
-    linear-gradient(#B5BFC9,#B5BFC9) 100% 100%/6px 6px no-repeat;
+  background:linear-gradient(#B4232C,#B4232C) 0 18px/100% 6px no-repeat;
   box-shadow:none;border-radius:0;
 }
-html[data-user-theme="anton-codex"] .card.open{
-  box-shadow:0 0 0 2px #2B190D,0 0 0 4px #E6B83A,inset 0 0 0 3px #7A4E2D,inset 3px 3px 0 #A36B3F;
-}
+html[data-user-theme="anton-codex"] .card.open{box-shadow:0 0 0 3px #2A1810,0 0 0 6px #E2B34B,0 10px 0 rgba(42,24,16,.5)}
 html[data-user-theme="anton-codex"] .pass{
-  background:#7A4E2D;padding:8px;position:relative;
-  box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #A36B3F,inset 0 0 0 4px #E6B83A;
+  background:#8A5A32;padding:18px 12px 16px;position:relative;
+  border:3px solid #2A1810;
+  box-shadow:inset 0 3px 0 #C4925A,inset 0 -4px 0 #4A2C18;
 }
-html[data-user-theme="anton-codex"] .pass::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:
-    linear-gradient(#B5BFC9,#B5BFC9) 0 0/6px 6px no-repeat,
-    linear-gradient(#B5BFC9,#B5BFC9) 100% 0/6px 6px no-repeat,
-    linear-gradient(#B5BFC9,#B5BFC9) 0 100%/6px 6px no-repeat,
-    linear-gradient(#B5BFC9,#B5BFC9) 100% 100%/6px 6px no-repeat;
+html[data-user-theme="anton-codex"] .pass::before,
+html[data-user-theme="anton-codex"] .pass::after{
+  content:"";position:absolute;left:8px;right:8px;height:12px;pointer-events:none;
+  background:url("assets/anton/roller.svg?v=32") center/100% 12px no-repeat;image-rendering:pixelated;
 }
-html[data-user-theme="anton-codex"] .text{color:#5A3921}
-html[data-user-theme="anton-codex"] #editBtn{
-  background:#D69828;color:#261508;
-  box-shadow:0 0 0 2px #3B2313,inset 0 2px 0 #E6B83A,inset 0 -3px 0 #8A5A14;
+html[data-user-theme="anton-codex"] .pass::before{top:2px}
+html[data-user-theme="anton-codex"] .pass::after{bottom:2px}
+html[data-user-theme="anton-codex"] .viewer .pass .panel{position:relative}
+html[data-user-theme="anton-codex"] .viewer .pass .panel::after{
+  content:"";position:absolute;right:4px;bottom:4px;width:22px;height:22px;pointer-events:none;
+  background:url("assets/anton/seal.svg?v=32") center/contain no-repeat;image-rendering:pixelated;
 }
+html[data-user-theme="anton-codex"] #editBtn{background:#C46A22;color:#2A1810;border:3px solid #2A1810;box-shadow:inset 0 3px 0 #F0C264,inset 0 -4px 0 #7A4E2D}
 html[data-user-theme="anton-codex"] #delBtn,
-html[data-user-theme="anton-codex"] .danger{color:#FFF4DE;background:#9E2A2B;box-shadow:0 0 0 2px #3B2313}
+html[data-user-theme="anton-codex"] .danger{background:#8A2326;color:#FFF6E5;border:3px solid #2A1810}
 html[data-user-theme="anton-codex"] .ctx,
 html[data-user-theme="anton-codex"] .sheet,
-html[data-user-theme="anton-codex"] .group{background:#F3E2C0;color:#2A1A0E;box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #7A4E2D}
-html[data-user-theme="anton-codex"] .ctx button{color:#2A1A0E}
-html[data-user-theme="anton-codex"] .ctx button.on{background:#D69828;color:#261508}
+html[data-user-theme="anton-codex"] .group{background:#F3E2C0;color:#2A1810;border:3px solid #2A1810}
+html[data-user-theme="anton-codex"] .ctx button{color:#2A1810}
+html[data-user-theme="anton-codex"] .ctx button.on{background:#C46A22;color:#2A1810}
 html[data-user-theme="anton-codex"] .ctx-sec{color:#5A3921}
+html[data-user-theme="anton-codex"] .ctx-rule{border-top:2px solid #5A3921}
 html[data-user-theme="anton-codex"] .hint,
-html[data-user-theme="anton-codex"] .empty{color:#5A3921}
-html[data-user-theme="anton-codex"] .search{background:#F3E2C0;color:#6A4A30;box-shadow:0 0 0 2px #2B190D,inset 0 0 0 2px #7A4E2D}
-html[data-user-theme="anton-codex"] .ghostcard{background:#F3E2C0;border:2px dashed #7A4E2D}
-html[data-user-theme="anton-codex"] .empty b{color:#2A1A0E}
-html[data-user-theme="anton-codex"] .cgroup,
-html[data-user-theme="anton-codex"] .cancelbtn{background:#F3E2C0;color:#2A1A0E}
-html[data-user-theme="anton-codex"] .cbtn{color:#5A3921}
-html[data-user-theme="anton-codex"] .lookstack .peek{background:#7A4E2D}
-html[data-user-theme="anton-codex"] .viewer .hint{color:#2A1A0E}
+html[data-user-theme="anton-codex"] .empty{color:#2A1810}
+html[data-user-theme="anton-codex"] .viewer .hint{
+  color:#2A1810;background:#F3E2C0;border:2px solid #2A1810;padding:6px 8px;margin-top:10px;
+}
+html[data-user-theme="anton-codex"] .search{background:#F3E2C0;border:3px solid #2A1810}
+html[data-user-theme="anton-codex"] .empty b{color:#2A1810}
+html[data-user-theme="anton-codex"] .battlements{display:none}
 
-/* ---------- anton-forge: Кузница и факелы ---------- */
+/* ---------- anton-forge: Турнир ---------- */
 html[data-user-theme="anton-forge"],
 html[data-user-theme="anton-forge"] body{
-  background-color:#1A1412;color:#F5DFB8;color-scheme:dark;
-  background-image:
-    radial-gradient(ellipse at 50% -8%, rgba(218,128,42,.14), transparent 52%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%231A1412'/%3E%3Crect x='1' y='1' width='6' height='6' fill='%23231B17'/%3E%3Crect x='9' y='1' width='6' height='6' fill='%23231B17'/%3E%3Crect x='1' y='9' width='6' height='6' fill='%23231B17'/%3E%3Crect x='9' y='9' width='6' height='6' fill='%23231B17'/%3E%3Crect x='7' y='0' width='2' height='16' fill='%23140F0D'/%3E%3Crect x='0' y='7' width='16' height='2' fill='%23140F0D'/%3E%3C/svg%3E");
-  background-size:auto,16px 16px;
+  background-color:#14182A;color:#FFF6E5;color-scheme:dark;
+  background-image:url("assets/anton/tapestry.svg?v=32");background-size:16px 16px;image-rendering:pixelated;
 }
-html[data-user-theme="anton-forge"]{--bg:#1A1412;--fg:#F5DFB8;--fg2:#C4A882;--sep:#0E0908;--fill:#2A1F1A;--fill2:#34261F;--accent:#C78E2E;--accent-soft:#3A2A18}
+html[data-user-theme="anton-forge"]{--bg:#14182A;--fg:#FFF6E5;--fg2:#C8C4D4;--sep:#0B0A10;--fill:#1C2440;--fill2:#2A3560;--accent:#E2B34B;--accent-soft:#2A3560}
+html[data-user-theme="anton-forge"] .pennants{
+  display:block;width:100%;height:28px;margin:2px 0 8px;object-fit:fill;image-rendering:pixelated;
+}
+html[data-user-theme="anton-forge"] .anton-decor{height:auto}
 html[data-user-theme="anton-forge"] .titlebar{
-  background:#2A1F1A;color:#F5DFB8;
-  box-shadow:0 0 0 2px #0E0908,0 3px 0 #B8863B,inset 0 2px 0 #4A3428;
-  position:relative;
+  background:#B4232C;color:#FFF6E5;
+  border:3px solid #0B0A10;
+  box-shadow:inset 0 3px 0 #F0C264,inset 0 -4px 0 #7A2418,0 6px 0 rgba(0,0,0,.7);
 }
-html[data-user-theme="anton-forge"] .titlebar::before,
-html[data-user-theme="anton-forge"] .titlebar::after{
-  content:"";position:absolute;width:5px;height:5px;background:#C93232;box-shadow:0 0 0 1px #0E0908;pointer-events:none;
-}
-html[data-user-theme="anton-forge"] .titlebar::before{left:4px;bottom:4px}
-html[data-user-theme="anton-forge"] .titlebar::after{right:4px;bottom:4px}
-html[data-user-theme="anton-forge"] h1{color:#F5DFB8;text-shadow:0 1px 0 rgba(0,0,0,.6)}
+html[data-user-theme="anton-forge"] h1{color:#FFF1C2;text-shadow:0 2px 0 #5A1A12}
 html[data-user-theme="anton-forge"] .pill{
-  background:#3A2A22;color:#F5DFB8;backdrop-filter:none;-webkit-backdrop-filter:none;
-  box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32,inset 2px 2px 0 #D9A74A,inset -2px -2px 0 #593C18;
+  background:#C9A227;color:#1A1412;backdrop-filter:none;
+  border:3px solid #0B0A10;box-shadow:inset 0 3px 0 #FFF1C2,inset 0 -4px 0 #8A5A32,0 4px 0 #0B0A10;
 }
-html[data-user-theme="anton-forge"] #addBtn{
-  background:#C78E2E;color:#1B1108;
-  box-shadow:0 0 0 2px #0E0908,inset 0 2px 0 #F0C264,inset 0 -3px 0 #6E4812;
-}
+html[data-user-theme="anton-forge"] #addBtn{background-color:#E2B34B;background-image:url("assets/anton/icon-plus-dark.svg?v=32")}
+html[data-user-theme="anton-forge"] #searchBtn{background-image:url("assets/anton/icon-search-dark.svg?v=32")}
+html[data-user-theme="anton-forge"] #moreBtn{background-image:url("assets/anton/icon-more-dark.svg?v=32")}
 html[data-user-theme="anton-forge"] .card{
-  color:#F7E8CC;
-  box-shadow:0 0 0 2px #0E0908,inset 0 0 0 3px #9A6E32,inset 3px 3px 0 #D9A74A,inset -3px -3px 0 #593C18;
+  color:#FFF6E5;
+  border-image:url("assets/anton/frame-gold.svg?v=32") 16 fill / 14px stretch;image-rendering:pixelated;
+  box-shadow:0 0 0 3px #0B0A10,inset 0 4px 0 #FFF1C2,0 -8px 16px rgba(0,0,0,.75),0 8px 0 rgba(0,0,0,.55);
 }
 html[data-user-theme="anton-forge"] .card::before{
   background:
-    linear-gradient(#C93232,#C93232) 0 0/5px 5px no-repeat,
-    linear-gradient(#C93232,#C93232) 100% 0/5px 5px no-repeat,
-    linear-gradient(#C93232,#C93232) 0 100%/5px 5px no-repeat,
-    linear-gradient(#C93232,#C93232) 100% 100%/5px 5px no-repeat;
+    linear-gradient(#B4232C,#B4232C) 0 0/8px 8px no-repeat,
+    linear-gradient(#1E4FA3,#1E4FA3) 100% 0/8px 8px no-repeat,
+    linear-gradient(#B4232C,#B4232C) 0 100%/8px 8px no-repeat,
+    linear-gradient(#1E4FA3,#1E4FA3) 100% 100%/8px 8px no-repeat;
   box-shadow:none;border-radius:0;
 }
-html[data-user-theme="anton-forge"] .card.open{
-  box-shadow:0 0 0 2px #0E0908,0 0 0 4px #D9A74A,inset 0 0 0 3px #9A6E32,inset 3px 3px 0 #F0C264;
-}
+html[data-user-theme="anton-forge"] .card.open{box-shadow:0 0 0 3px #0B0A10,0 0 0 6px #E2B34B,0 10px 0 rgba(0,0,0,.7)}
 html[data-user-theme="anton-forge"] .pass{
-  background:#9A6E32;padding:8px;position:relative;
-  box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #D9A74A,inset 0 -2px 0 #593C18;
+  background:#C9A227;padding:16px 12px 12px;position:relative;
+  border:3px solid #0B0A10;
+  box-shadow:inset 0 3px 0 #FFF1C2,inset 0 -4px 0 #8A5A32,0 0 16px rgba(226,179,75,.28);
 }
 html[data-user-theme="anton-forge"] .pass::before{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:
-    linear-gradient(#F0C264,#F0C264) 0 0/6px 6px no-repeat,
-    linear-gradient(#F0C264,#F0C264) 100% 0/6px 6px no-repeat,
-    linear-gradient(#F0C264,#F0C264) 0 100%/6px 6px no-repeat,
-    linear-gradient(#F0C264,#F0C264) 100% 100%/6px 6px no-repeat;
+  content:"";position:absolute;left:50%;top:-16px;width:28px;height:26px;margin-left:-14px;pointer-events:none;
+  background:url("assets/anton/crest.svg?v=32") center/contain no-repeat;image-rendering:pixelated;
 }
-html[data-user-theme="anton-forge"] .text{color:#F0C264;text-shadow:0 1px 0 rgba(0,0,0,.6)}
-html[data-user-theme="anton-forge"] #editBtn{
-  background:#C78E2E;color:#1B1108;text-shadow:none;
-  box-shadow:0 0 0 2px #0E0908,inset 0 2px 0 #F0C264,inset 0 -3px 0 #6E4812;
-}
+html[data-user-theme="anton-forge"] #editBtn{background:#E2B34B;color:#1A1412;border:3px solid #0B0A10;box-shadow:inset 0 3px 0 #FFF1C2,inset 0 -4px 0 #8A5A32}
 html[data-user-theme="anton-forge"] #delBtn,
-html[data-user-theme="anton-forge"] .danger{color:#FDE8D0;background:#8A2326;box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32}
+html[data-user-theme="anton-forge"] .danger{background:#8A2326;color:#FFF6E5;border:3px solid #0B0A10}
 html[data-user-theme="anton-forge"] .ctx,
 html[data-user-theme="anton-forge"] .sheet,
-html[data-user-theme="anton-forge"] .group{background:#2A1F1A;color:#F5DFB8;box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32}
-html[data-user-theme="anton-forge"] .ctx button{color:#F5DFB8}
-html[data-user-theme="anton-forge"] .ctx button.on{background:#C78E2E;color:#1B1108}
-html[data-user-theme="anton-forge"] .ctx-sec{color:#D9A74A}
+html[data-user-theme="anton-forge"] .group{background:#1C2440;color:#FFF6E5;border:3px solid #0B0A10}
+html[data-user-theme="anton-forge"] .ctx button{color:#FFF6E5}
+html[data-user-theme="anton-forge"] .ctx button.on{background:#E2B34B;color:#1A1412}
+html[data-user-theme="anton-forge"] .ctx-sec{color:#F0C264}
+html[data-user-theme="anton-forge"] .ctx-rule{border-top:2px solid #E2B34B}
 html[data-user-theme="anton-forge"] .hint,
-html[data-user-theme="anton-forge"] .empty,
-html[data-user-theme="anton-forge"] .search input,
-html[data-user-theme="anton-forge"] .fields input,
-html[data-user-theme="anton-forge"] .fields select{color:#F5DFB8}
-html[data-user-theme="anton-forge"] .search{background:#231B17;color:#C4A882;box-shadow:0 0 0 2px #0E0908,inset 0 0 0 2px #9A6E32}
-html[data-user-theme="anton-forge"] .ghostcard{background:#2A1F1A;border:2px dashed #9A6E32}
-html[data-user-theme="anton-forge"] .empty b{color:#F5DFB8}
-html[data-user-theme="anton-forge"] .cgroup,
-html[data-user-theme="anton-forge"] .cancelbtn{background:#2A1F1A;color:#F5DFB8}
-html[data-user-theme="anton-forge"] .cbtn{color:#F0C264}
-html[data-user-theme="anton-forge"] .lookstack .peek{background:#9A6E32}
+html[data-user-theme="anton-forge"] .empty{color:#C8C4D4}
+html[data-user-theme="anton-forge"] .search{background:#1C2440;border:3px solid #0B0A10}
+html[data-user-theme="anton-forge"] .empty b{color:#FFF6E5}
+html[data-user-theme="anton-forge"] .battlements{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  html[data-user-theme^="anton-"] .torch .f2{animation:none;opacity:0}
+}

@@ -1,16 +1,16 @@
 'use strict';
-const APP_V = 31;
+const APP_V = 32;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 const THEME_KEY = 'kartochki_profile_theme';
 const THEME_OK = ['nastya','anton-iron','anton-codex','anton-forge'];
-const THEME_META = { nastya:'#fbf7f8', 'anton-iron':'#18171F', 'anton-codex':'#5A3921', 'anton-forge':'#1A1412' };
-const THEME_TG = { nastya:'#fff0f6', 'anton-iron':'#18171F', 'anton-codex':'#5A3921', 'anton-forge':'#1A1412' };
-const THEME_OPTS = [['nastya','Настя'],['anton-iron','Антон · Замок'],['anton-codex','Антон · Кодекс'],['anton-forge','Антон · Кузница']];
+const THEME_META = { nastya:'#fbf7f8', 'anton-iron':'#16141C', 'anton-codex':'#5A3921', 'anton-forge':'#14182A' };
+const THEME_TG = { nastya:'#fff0f6', 'anton-iron':'#16141C', 'anton-codex':'#5A3921', 'anton-forge':'#14182A' };
+const THEME_OPTS = [['nastya','Настя'],['anton-iron','Антон · Цитадель'],['anton-codex','Антон · Таверна'],['anton-forge','Антон · Турнир']];
 const CARD_FILL = {
-  'anton-iron': ['#6B2430','#1F4A38','#2A3F5C','#6A4A28','#3A3D4A','#6A5428'],
-  'anton-codex': ['#F3E2C0','#E8C99A','#8B2E2E','#2F5A3A','#2A4570','#8A6232'],
-  'anton-forge': ['#5A2430','#6A4A22','#1E3F32','#1A2A4A','#5A4420','#3A3E44']
+  'anton-iron': ['#B4232C','#1E4FA3','#1F8A4C','#C46A22','#7A3FA0','#3D4C63'],
+  'anton-codex': ['#F3E2C0','#B4232C','#1E4FA3','#1F8A4C','#C46A22','#7A3FA0'],
+  'anton-forge': ['#B4232C','#1E4FA3','#1F8A4C','#C46A22','#7A3FA0','#3D4C63']
 };
 function readTheme(){ try{ const t=localStorage.getItem(THEME_KEY); return THEME_OK.includes(t)?t:'nastya'; }catch(e){ return 'nastya'; } }
 let PROFILE = readTheme();
@@ -144,27 +144,30 @@ function twinkles(id){ if(isAnton()) return ''; let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=31" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=32" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY || isAnton()) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=31">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=32">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=31`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=32`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
-  const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:`<div class="nm">${name}</div>`;
+  const crest=isAnton()?`<i class="crest" aria-hidden="true"></i>`:'';
+  const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:`${crest}<div class="nm">${name}</div>`;
   return `${bg}${snowCap(v.id)}${twinkles(v.id||'x')}<div class="sheen"></div>${head}${tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
 }
 function displayColor(c){
   if(!isAnton()) return (c && c.color) || PALETTE[0];
   const pal=CARD_FILL[PROFILE]||CARD_FILL['anton-iron'];
-  return pal[hash((c && (c.name||c.id)) || 'x') % pal.length];
+  const order=sorted();
+  const i=order.findIndex(x=>x.id===(c&&c.id));
+  return pal[(i<0?hash((c && (c.name||c.id)) || 'x'):i) % pal.length];
 }
 function mountCard(el, v){
   const has=!!(v.mode==='image' && v.url), color=v.color||PALETTE[0];
@@ -280,7 +283,7 @@ $('#searchBtn').onclick=()=>{ document.body.classList.add('searching'); setTimeo
 $('#searchCancel').onclick=()=>{ document.body.classList.remove('searching'); $('#search').value=''; $('#search').blur(); render(); };
 $('#moreBtn').onclick=e=>{ closeCtx(); const m=document.createElement('div'); m.className='ctx';
   m.innerHTML=`<button data-a="add">Добавить карту</button><button data-a="auto">Сортировать по частоте</button><button data-a="bsave">Сохранить копию</button><button data-a="bload">Восстановить из копии</button>`
-    +`<div class="ctx-sec">Оформление</div>`
+    +`<div class="ctx-rule" role="separator"></div><div class="ctx-sec">Оформление</div>`
     +THEME_OPTS.map(([id,lab])=>`<button type="button" data-a="theme" data-theme="${id}" class="${PROFILE===id?'on':''}">${lab}</button>`).join('');
   prepBackup();
   const r=e.currentTarget.getBoundingClientRect(); m.style.right=(innerWidth-r.right)+'px'; m.style.top=(r.bottom+8)+'px'; m.style.transformOrigin='top right';
@@ -1016,7 +1019,7 @@ function setProfileTheme(next){
   const root=document.documentElement;
   root.setAttribute('data-user-theme', t);
   if(t==='nastya'){ root.style.background=''; root.style.colorScheme=''; }
-  else { root.style.background=t==='anton-codex'?'#EEDBB8':THEME_META[t]; root.style.colorScheme=t==='anton-codex'?'light':'dark'; }
+  else { root.style.background=t==='anton-codex'?'#6B4423':THEME_META[t]; root.style.colorScheme=t==='anton-codex'?'light':'dark'; }
   paintChrome();
   const want=nyOn();
   if(want!==NY){ NY=want; if(window.__app&&window.__app.ny) window.__app.ny.on=NY; }

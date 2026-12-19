@@ -2,9 +2,9 @@ const { test, expect } = require('@playwright/test');
 const { boot, hidePill } = require('./helpers');
 
 const THEMES = [
-  { id: 'anton-iron', label: 'Антон · Замок', color: '#18171F' },
-  { id: 'anton-codex', label: 'Антон · Кодекс', color: '#5A3921' },
-  { id: 'anton-forge', label: 'Антон · Кузница', color: '#1A1412' },
+  { id: 'anton-iron', label: 'Антон · Цитадель', color: '#16141C' },
+  { id: 'anton-codex', label: 'Антон · Таверна', color: '#5A3921' },
+  { id: 'anton-forge', label: 'Антон · Турнир', color: '#14182A' },
 ];
 
 async function openMore(page) {
@@ -51,9 +51,19 @@ test('default theme is nastya and the three-dots menu lists all four looks', asy
 
   await openMore(page);
   await expect(page.locator('.ctx-sec', { hasText: 'Оформление' })).toBeVisible();
-  for (const label of ['Настя', 'Антон · Замок', 'Антон · Кодекс', 'Антон · Кузница']) {
+  for (const label of ['Настя', 'Антон · Цитадель', 'Антон · Таверна', 'Антон · Турнир']) {
     await expect(page.locator('.ctx button', { hasText: label })).toBeVisible();
   }
+  const rule = page.locator('.ctx-rule');
+  await expect(rule).toBeVisible();
+  const order = await page.evaluate(() => {
+    const restore = [...document.querySelectorAll('.ctx button')].find(b => b.textContent.includes('Восстановить'));
+    const sep = document.querySelector('.ctx-rule');
+    const sec = document.querySelector('.ctx-sec');
+    return restore && sep && sec && restore.compareDocumentPosition(sep) & Node.DOCUMENT_POSITION_FOLLOWING
+      && sep.compareDocumentPosition(sec) & Node.DOCUMENT_POSITION_FOLLOWING;
+  });
+  expect(order).toBeTruthy();
   await expect(page.locator('.ctx button.on', { hasText: 'Настя' })).toBeVisible();
 });
 
@@ -188,8 +198,8 @@ test('saved Anton theme is applied before app.js, without the holiday class', as
   expect(early.js).toBe(false);
   expect(early.attr).toBe('anton-iron');
   expect(early.ny).toBe(false);
-  expect(early.meta.toLowerCase()).toBe('#18171f');
-  expect(early.bg).toBe('rgb(24, 23, 31)');
+  expect(early.meta.toLowerCase()).toBe('#16141c');
+  expect(early.bg).toBe('rgb(22, 20, 28)');
   release();
   await page.waitForFunction(() => window.__app && window.__app.theme);
   expect(await page.evaluate(() => window.__app.theme.get())).toBe('anton-iron');
