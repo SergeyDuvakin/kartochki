@@ -115,7 +115,7 @@ test('flake art is white all the way: no SVG filter, no dark colour, no CSS filt
   const res = await page.evaluate(async names => {
     const out = {};
     for (const n of names) {
-      const t = await (await fetch('assets/ny/' + n + '.svg?v=34')).text();
+      const t = await (await fetch('assets/ny/' + n + '.svg?v=36')).text();
       const cols = [...t.matchAll(/#[0-9a-fA-F]{6}/g)].map(m => m[0].toLowerCase());
       const lum = c => (0.299 * parseInt(c.slice(1, 3), 16) + 0.587 * parseInt(c.slice(3, 5), 16) + 0.114 * parseInt(c.slice(5, 7), 16));
       out[n] = { filter: /filter/i.test(t), darkest: Math.min(...cols.map(lum)) };
@@ -138,7 +138,7 @@ test('every flake picture, drawn at the sizes the app uses, has no dark pixel', 
     const out = {};
     for (const n of names) for (const s of [9, 15, 26, 32]) {
       const img = new Image();
-      img.src = 'assets/ny/' + n + '.svg?v=34';
+      img.src = 'assets/ny/' + n + '.svg?v=36';
       await img.decode();
       const px = s * 3;
       const c = document.createElement('canvas'); c.width = c.height = px;
@@ -166,7 +166,7 @@ test('on the real page no pixel of the snow is dark (flakes over flat blush)', a
   await boot(page);
   await expect(page.locator('#fx .flake').first()).toBeVisible();
   // Flat blush instead of the art behind, cards and header hidden, so only snow can be dark.
-  await page.addStyleTag({ content: 'html.ny body{background:#f0b7c6!important} .scroller{visibility:hidden!important}' });
+  await page.addStyleTag({ content: 'html.ny body{background:#f0b7c6!important} .scroller,.top{visibility:hidden!important}' });
   let worst = 255, dark = 0, frames = 0;
   for (let i = 0; i < 4; i++) {
     await page.waitForTimeout(450);

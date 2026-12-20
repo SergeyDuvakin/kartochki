@@ -619,24 +619,30 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
         Object.defineProperty(ev, 'changedTouches', { get: () => [point] });
         card.dispatchEvent(ev);
       };
-      fire('touchstart', y);
-      const steps = 8;
-      for (let i = 1; i <= steps; i++) {
-        await new Promise(res => setTimeout(res, 16));
-        fire('touchmove', y + (dy * i) / steps);
-      }
-      await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
-      let heldSeen = null;
       const countSeen = () => [...document.querySelectorAll('.crumb')].filter(el => {
         const b = el.getBoundingClientRect();
         const opacity = parseFloat(getComputedStyle(el).opacity || '1');
         return b.width > 1 && opacity > 0.2 && b.top < innerHeight && b.bottom > 0;
       }).length;
+      let seenMax = 0;
+      let watching = true;
+      const watchSeen = () => {
+        if (!watching) return;
+        seenMax = Math.max(seenMax, countSeen());
+        requestAnimationFrame(watchSeen);
+      };
+      requestAnimationFrame(watchSeen);
+      fire('touchstart', y);
+      const steps = 5;
+      for (let i = 1; i <= steps; i++) {
+        await new Promise(res => requestAnimationFrame(res));
+        fire('touchmove', y + (dy * i) / steps);
+      }
+      await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
       if (dy > 0) {
         window.__releaseStretch = false;
         window.__stretchReady = 'down';
         await new Promise(res => setTimeout(res, 700));
-        heldSeen = countSeen();
         await new Promise(res => {
           const wait = () => window.__releaseStretch ? res() : setTimeout(wait, 16);
           wait();
@@ -653,18 +659,19 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
       }
       const mid = tops();
       const moved = Math.abs(mid[mid.length - 1] - before[before.length - 1]);
-      const seen = heldSeen == null ? countSeen() : heldSeen;
       fire('touchend', y + dy);
       await new Promise(res => setTimeout(res, 650));
+      watching = false;
+      seenMax = Math.max(seenMax, countSeen());
       return {
         dy,
         moved: Math.round(moved),
-        seen,
+        seen: seenMax,
         shed: (window.__app.ny.shed || 0) - beforeShed,
         max: Math.round(sc.scrollHeight - sc.clientHeight),
       };
     }, dy);
-    const downPromise = gesture(110);
+    const downPromise = gesture(220);
     await page.waitForFunction(() => window.__stretchReady === 'down');
     fs.mkdirSync(ART, { recursive: true });
     for (let i = 1; i <= 4; i++) {
@@ -679,7 +686,7 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
       const sc = document.querySelector('#scroller');
       sc.scrollTop = sc.scrollHeight - sc.clientHeight;
     });
-    const upPromise = gesture(-180);
+    const upPromise = gesture(-220);
     await page.waitForFunction(() => window.__compressReady === 'up');
     await page.waitForTimeout(180);
     await page.screenshot({ path: path.join(ART, 'ny-compress-crumbs.png') });

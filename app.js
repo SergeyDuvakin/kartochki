@@ -1,10 +1,9 @@
 'use strict';
-const APP_V = 34;
+const APP_V = 36;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 const THEME_KEY = 'kartochki_profile_theme';
 const THEME_OK = ['nastya','anton'];
-const THEME_META = { nastya:'#fbf7f8', anton:'#121116' };
 const THEME_TG = { nastya:'#fff0f6', anton:'#121116' };
 const THEME_OPTS = [['nastya','Настя'],['anton','Антон']];
 const ANTON_SWATCH = ['#63292a','#263852','#2e452b','#9e7647','#5e4228','#2e323c','#dfd0b2'];
@@ -21,7 +20,16 @@ const ANTON_TONE = {
 const ANTON_ICON_SEED = {'АШАН':'swords','Дикси':'helm','Магнит':'shield','Пятёрочка':'crown','SPAR':'axe','Перекрёсток':'tower','METRO':'crest'};
 const ANTON_ICONS = ['swords','helm','shield','crown','axe','tower','crest','banner'];
 function normalizeTheme(t){ return (t==='anton'||t==='anton-iron'||t==='anton-codex'||t==='anton-forge')?'anton':'nastya'; }
-function readTheme(){ try{ const raw=localStorage.getItem(THEME_KEY); const t=normalizeTheme(raw); if(raw && raw!==t) localStorage.setItem(THEME_KEY, t); return t; }catch(e){ return 'nastya'; } }
+function themeFromQuery(){
+  try{
+    const q=new URLSearchParams(location.search).get('theme');
+    if(!q) return null;
+    if(q==='nastya'||q==='anton'||q.startsWith('anton-')) return normalizeTheme(q);
+    return null;
+  }catch(e){ return null; }
+}
+function readTheme(){ try{ const fromQ=themeFromQuery(); if(fromQ){ localStorage.setItem(THEME_KEY, fromQ); return fromQ; } const raw=localStorage.getItem(THEME_KEY); const t=normalizeTheme(raw); if(raw && raw!==t) localStorage.setItem(THEME_KEY, t); return t; }catch(e){ return 'nastya'; } }
+const EMPTY_START = new URLSearchParams(location.search).get('empty') === '1';
 let PROFILE = readTheme();
 function isAnton(){ return PROFILE==='anton'; }
 function nyInSeason(date){ const m=date.getMonth(), d=date.getDate(); return (m===11 && d>=14) || (m===0 && d<=15); }
@@ -36,9 +44,15 @@ document.addEventListener('visibilitychange', () => {
 fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{ if(j.v>APP_V){ const u=new URL(location.href); if(u.searchParams.get('v')!==String(j.v)){ u.searchParams.set('v',j.v); location.replace(u.toString()); } } }).catch(()=>{});
 const tg = window.Telegram && Telegram.WebApp;
 const inTG = !!(tg && tg.initData);
+function chromeColor(){
+  if(PROFILE==='anton') return '#121116';
+  return NY ? '#f0b7c6' : '#f4f1f4';
+}
 function paintChrome(){
+  const bg=chromeColor();
   const meta=document.querySelector('meta[name="theme-color"]');
-  if(meta) meta.setAttribute('content', THEME_META[PROFILE]||THEME_META.nastya);
+  if(meta) meta.setAttribute('content', bg);
+  document.documentElement.style.background=bg;
   try{ if(tg){ tg.setHeaderColor(THEME_TG[PROFILE]||THEME_TG.nastya); tg.setBackgroundColor(THEME_TG[PROFILE]||THEME_TG.nastya); } }catch(e){}
 }
 if (tg) { tg.ready(); tg.expand(); try{ if(tg.isVersionAtLeast&&tg.isVersionAtLeast('7.7')&&tg.disableVerticalSwipes) tg.disableVerticalSwipes(); }catch(e){} }
@@ -109,6 +123,7 @@ function seedCards(){ return (window.SEED||[]).map((d,i)=>({id:'seed'+i,order:i,
 function boot(){ // synchronous first paint: mirror -> seed -> skeleton
   const m=readMirror();
   if(m&&m.length){ cards=m; }
+  else if(EMPTY_START){ try{ localStorage.setItem('seeded','1'); }catch(e){} cards=[]; }
   else if(!localStorage.getItem('seeded') && window.SEED){ cards=seedCards(); }
   if(cards.length) render(); else if(CS) document.body.classList.add('loading'); else render();
 }
@@ -118,17 +133,25 @@ async function reconcile(){ // background sync with CloudStorage, no flicker
   const ck=keys.filter(k=>k.startsWith('c_'));
   const vals=await store.getMany([...ck,'seeded','seedV']); if(!vals){ document.body.classList.remove('loading'); render(); return; }
   let remote=ck.map(k=>{try{return JSON.parse(vals[k])}catch(e){return null}}).filter(Boolean);
-  if(!vals.seeded && window.SEED){ // first launch anywhere: push seed to cloud
-    const have=new Set(remote.map(c=>c.id));
-    const add=seedCards().filter(c=>!have.has(c.id)).map(c=>cards.find(x=>x.id===c.id)||c);
-    await Promise.all(add.map(save)); remote.push(...add);
-    await store.set('seeded','1'); await store.set('seedV',String(SEED_V)); vals.seedV=String(SEED_V);
-  }
-  if(window.SEED && +(vals.seedV||1)<SEED_V){ // later-added preset cards: once, never duplicate or bring back a deleted one
-    const have=new Set(remote.map(c=>c.id)), nums=new Set(remote.map(c=>String(c.number).replace(/\s/g,'')));
-    const add=seedCards().filter((c,i)=>(window.SEED[i].since||1)>+(vals.seedV||1) && !have.has(c.id) && !nums.has(String(c.number)));
-    add.forEach(c=>{ c.order=remote.length+add.indexOf(c); c.upd=Date.now(); });
-    await Promise.all(add.map(save)); remote.push(...add); await store.set('seedV',String(SEED_V));
+  if(EMPTY_START && !remote.length && !(readMirror()||[]).length){ // clean personal link: never inject seed.js cards
+    if(!vals.seeded || +(vals.seedV||1)<SEED_V){
+      await store.set('seeded','1'); await store.set('seedV',String(SEED_V));
+      vals.seeded='1'; vals.seedV=String(SEED_V);
+      try{ localStorage.setItem('seeded','1'); localStorage.setItem('seedV',String(SEED_V)); }catch(e){}
+    }
+  } else {
+    if(!vals.seeded && window.SEED){ // first launch anywhere: push seed to cloud
+      const have=new Set(remote.map(c=>c.id));
+      const add=seedCards().filter(c=>!have.has(c.id)).map(c=>cards.find(x=>x.id===c.id)||c);
+      await Promise.all(add.map(save)); remote.push(...add);
+      await store.set('seeded','1'); await store.set('seedV',String(SEED_V)); vals.seedV=String(SEED_V);
+    }
+    if(window.SEED && +(vals.seedV||1)<SEED_V){ // later-added preset cards: once, never duplicate or bring back a deleted one
+      const have=new Set(remote.map(c=>c.id)), nums=new Set(remote.map(c=>String(c.number).replace(/\s/g,'')));
+      const add=seedCards().filter((c,i)=>(window.SEED[i].since||1)>+(vals.seedV||1) && !have.has(c.id) && !nums.has(String(c.number)));
+      add.forEach(c=>{ c.order=remote.length+add.indexOf(c); c.upd=Date.now(); });
+      await Promise.all(add.map(save)); remote.push(...add); await store.set('seedV',String(SEED_V));
+    }
   }
   localStorage.setItem('seeded','1');
   document.body.classList.remove('loading');
@@ -157,7 +180,7 @@ function cardW(){
   if(cur) return antonOpenW();
   return antonStackW();
 }
-function cardH(){ return isAnton()?154:Math.round((($('.top').clientWidth||cardW()))/1.586); }
+function cardH(){ return isAnton()?154:Math.round((($('#stack').clientWidth||$('.top').clientWidth||cardW()))/1.586); }
 function antonCardH(i){ return 154; }
 function stackStrip(){ return isAnton()?66:STRIP; }
 function antonIcon(c){
@@ -178,30 +201,68 @@ function antonShift(i){
   if(!isAnton()) return 0;
   const st=$('#stack');
   const stackLeft=st?st.getBoundingClientRect().left:0;
-  const left=26+Math.min(Math.max(0, i), 6)*13;
+  const n=Math.max(1, list.length);
   const maxLeft=Math.max(8, innerWidth-8-cardW());
+  const start=26;
+  const span=Math.max(0, maxLeft-start);
+  const step=n<=7 ? 13 : Math.min(13, span/Math.max(1, n-1));
+  const left=start+Math.max(0, i)*step;
   return Math.round(Math.min(left, maxLeft)-stackLeft);
+}
+function walletPinTop(){
+  const sc=$('#scroller'), header=$('.top');
+  let pin=(sc?sc.getBoundingClientRect().top:0)+4;
+  if(header) pin=Math.max(pin, header.getBoundingClientRect().bottom+2);
+  if(document.documentElement.classList.contains('ny')){
+    document.querySelectorAll('.garland, .garland .bauble').forEach(el=>{
+      const bottom=el.getBoundingClientRect().bottom;
+      if(bottom>0) pin=Math.max(pin, bottom+6);
+    });
+  }
+  return pin;
+}
+function walletTuck(i, naturalY, strip){
+  const sc=$('#scroller'), st=$('#stack');
+  if(!sc||!st||cur||spread||sc.scrollTop<=0) return {y:naturalY,s:1};
+  const stTop=st.getBoundingClientRect().top;
+  const pin=walletPinTop();
+  const TUCK=12;
+  let tucked=0;
+  for(let k=0;k<i;k++){
+    const kVisual=stTop+k*strip;
+    if(kVisual<pin+tucked*TUCK+18) tucked++;
+  }
+  const slot=pin+tucked*TUCK;
+  const visual=stTop+naturalY;
+  if(visual>=slot+10) return {y:naturalY,s:1};
+  const over=slot+10-visual;
+  const t=Math.min(1, over/Math.max(22, strip*0.38));
+  const ease=t*t*(3-2*t);
+  const targetY=slot-stTop;
+  const y=naturalY+(targetY-naturalY)*ease;
+  const s=1-(0.012+Math.min(3,tucked)*0.008)*ease;
+  return {y:Math.round(y*10)/10, s:Math.max(0.96, Math.round(s*1000)/1000)};
 }
 function hash(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
 function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=34" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=36" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY || isAnton()) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=34">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=36">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=34`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=36`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
-  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=34">`:'';
+  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=36">`:'';
   const rivets=isAnton()&&!has?'<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i>':'';
   const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:(isAnton()?`${anton}<div class="nline"><div class="nm">${name}</div>${tailOf(v)}</div>`:`${anton}<div class="nm">${name}</div>`);
   return `${bg}${rivets}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${isAnton()&&!has?'':tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
@@ -216,12 +277,12 @@ function mountCard(el, v){
     el.style.setProperty('--card-bg', color);
     el.style.setProperty('--card-bevel-hi', tone[0]);
     el.style.setProperty('--card-bevel-lo', tone[1]);
-    el.style.color=tone[2];
     el.style.backgroundClip='border-box';
   } else {
     el.style.removeProperty('--card-bg');
     el.style.removeProperty('--card-bevel-hi');
     el.style.removeProperty('--card-bevel-lo');
+    el.style.removeProperty('color');
     if(el.style.getPropertyValue('background-clip')){
       el.style.removeProperty('background-clip');
       el.style.background=grad(color);
@@ -276,7 +337,7 @@ function refreshOpenLift(){
   const layoutTop=st.getBoundingClientRect().top-liftNow;
   st.style.setProperty('--lift', Math.round(want-layoutTop)+'px');
 }
-function resetCardChrome(el){ if(!el) return; el.style.opacity=1; el.style.visibility=''; el.style.pointerEvents=''; }
+function resetCardChrome(el){ if(!el) return; el.style.opacity=1; el.style.visibility=''; el.style.pointerEvents=''; el.style.transformOrigin=''; }
 function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document.documentElement.style.setProperty('--ch',H+'px');
   if(cur){ // open: chosen card to top, others slide down to bottom
     refreshOpenLift();
@@ -284,16 +345,19 @@ function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document
     const iy = list.findIndex(c=>c.id===cur.id);
     const stTop=st.getBoundingClientRect().top;
     const peekTop=innerHeight-128;
-    list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
+    list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('is-last', i === list.length - 1); el.classList.toggle('open', c.id===cur.id); syncCap(el, c.id===cur.id); el.style.zIndex = c.id===cur.id?100:i;
       if(c.id===cur.id){ resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()&&!land?'auto':''; const ox=isAnton()&&!land?Math.round((st.clientWidth-cardW())/2):0; el.style.transform=`translate3d(${ox}px,0,0)`; }
       else if(land || isAnton()){ el.style.opacity=0; el.style.visibility='hidden'; el.style.pointerEvents='none'; el.style.transform=`translate3d(0,${innerHeight+80}px,0)`; }
       else { resetCardChrome(el); el.style.width=''; const y=Math.round(peekTop-stTop+(i<iy?i:i-1)*10); el.style.transform=`translate3d(0,${y}px,0) scale(.94)`; } });
     st.style.height=(isAnton()&&!land?Math.max(124, els.get(cur.id).offsetHeight||124):H)+'px'; seatOpen(); return; }
   document.body.classList.remove('land-open');
-  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.setProperty('--idx', String(i)); resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
+  list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('is-last', i === list.length - 1); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.setProperty('--idx', String(i)); resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
     const x=isAnton()?antonShift(i):0;
-    el.style.transform=`translate3d(${x}px,${i*strip + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0)}px,0)`; });
+    const naturalY=i*strip + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0);
+    const pose=walletTuck(i, naturalY, strip);
+    el.style.transformOrigin=pose.s===1?'':'0 0';
+    el.style.transform=pose.s===1?`translate3d(${x}px,${pose.y}px,0)`:`translate3d(${x}px,${pose.y}px,0) scale(${pose.s})`; });
   st.style.height = list.length ? ((list.length-1)*strip+(isAnton()?antonCardH(list.length-1):H))+'px' : '0';
 }
 function syncViewport(){
@@ -311,7 +375,24 @@ function scheduleViewport(){
   viewT2=setTimeout(syncViewport, 280);
   viewT3=setTimeout(syncViewport, 560);
 }
-$('#scroller').addEventListener('scroll', ()=>{ if(isAnton() && !cur) layout(); }, {passive:true});
+let walletScrollT=0, walletSeenScroll=-1;
+function syncWalletScroll(){
+  if(cur) return;
+  const sc=$('#scroller'), st=$('#stack');
+  if(!sc||!st) return;
+  walletSeenScroll=sc.scrollTop;
+  st.classList.add('scrolling');
+  layout();
+  clearTimeout(walletScrollT);
+  walletScrollT=setTimeout(()=>{ st.classList.remove('scrolling'); }, 90);
+}
+$('#scroller').addEventListener('scroll', syncWalletScroll, {passive:true});
+if('onscrollend' in $('#scroller')) $('#scroller').addEventListener('scrollend', syncWalletScroll, {passive:true});
+(function watchWalletScroll(){
+  const sc=$('#scroller');
+  if(sc && !cur && sc.scrollTop!==walletSeenScroll) syncWalletScroll();
+  requestAnimationFrame(watchWalletScroll);
+})();
 addEventListener('resize', scheduleViewport);
 addEventListener('orientationchange', scheduleViewport);
 if(window.visualViewport){
@@ -1124,7 +1205,7 @@ window.__app={decode,cards:()=>cards,ny:{force:NY_FORCE,on:NY,inSeason:nyInSeaso
 boot(); reconcile().catch(e=>{ console.warn(e); document.body.classList.remove('loading'); render(); }).finally(()=>{ const w=()=>needBwip().then(()=>setTimeout(warmCodes,300)).catch(()=>{}); document.readyState==='complete'?w():addEventListener('load',w,{once:true}); });
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')) try{ navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update&&r.update()).catch(()=>{}); navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){}
 
-document.addEventListener('touchmove',e=>{ if(!window.__noDoc && !e.target.closest('#scroller,.sheet,#crop')) e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',e=>{ if(!window.__noDoc && !e.target.closest('#scroller,.top,.sheet,#crop')) e.preventDefault(); },{passive:false});
 
 /* ---- candy fx ---- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1173,12 +1254,12 @@ function setProfileTheme(next){
   try{ localStorage.setItem(THEME_KEY, t); }catch(e){}
   const root=document.documentElement;
   root.setAttribute('data-user-theme', t);
-  if(t==='nastya'){ root.style.background=''; root.style.colorScheme=''; }
-  else { root.style.background=THEME_META.anton; root.style.colorScheme='dark'; }
-  paintChrome();
+  if(t==='nastya'){ root.style.colorScheme=''; }
+  else { root.style.colorScheme='dark'; }
   const want=nyOn();
   if(want!==NY){ NY=want; if(window.__app&&window.__app.ny) window.__app.ny.on=NY; }
   root.classList.toggle('ny', NY);
+  paintChrome();
   mountDecor();
   render();
   if(cur){ const pass=$('#vPass'); if(pass) pass.style.background=isAnton()?'':(cur.color||'#f4a7b9'); }
