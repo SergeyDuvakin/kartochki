@@ -8,13 +8,15 @@ async function pickTheme(page, id) {
   await page.waitForFunction(next => window.__app.theme.get() === next, id);
 }
 
-async function seedMany(page, n = 14) {
+const NASTYA_COLORS = ['#f4a9a8', '#a8d5bd', '#a9d8ea', '#f9c9a8', '#d4c1ef', '#b7dfb9', '#f2b5b8', '#bcd6f5', '#fbe0a7', '#c3c4f2', '#a9cfb0', '#f8c99b', '#e7c6ef', '#9fd3c7'];
+
+async function seedMany(page, n = 14, varied = false) {
   const cards = Array.from({ length: n }, (_, i) => ({
     id: 'w' + i,
     name: 'Карта ' + (i + 1),
     number: '46000000000' + String(10 + i),
     format: i % 2 ? 'QRCode' : 'EAN-13',
-    color: '#f4a9a8',
+    color: varied ? NASTYA_COLORS[i % NASTYA_COLORS.length] : '#f4a9a8',
     display: '46000000000' + String(10 + i),
     order: i,
     uses: n - i,
@@ -114,7 +116,7 @@ test('Anton stack keeps the left emblem and hides tail/fmt; Nastya still shows t
 });
 
 async function assertWalletScroll(page, theme) {
-  await seedMany(page, 14);
+  await seedMany(page, 14, theme === 'nastya');
   if (theme === 'anton') {
     await pickTheme(page, 'anton');
     await page.locator('#stack .card .kicon').first().waitFor();
@@ -181,9 +183,15 @@ async function assertWalletScroll(page, theme) {
         const scale = /scale\(([0-9.]+)\)/.exec(t);
         return { left: Math.round(r.left), top: r.top, scale: scale ? Number(scale[1]) : 1 };
       });
-    const tucked = cards.filter(c => c.top <= scBox.top + 28);
+    const tucked = cards.filter(c => c.top <= scBox.top + 52);
+    const baubles = [...document.querySelectorAll('.garland .bauble')].map(el => el.getBoundingClientRect().bottom);
+    const colors = [...document.querySelectorAll('#stack .card')]
+      .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))
+      .slice(0, 3)
+      .map(el => getComputedStyle(el).backgroundImage || el.style.background);
     return {
       headerTop: header.top,
+      headerBottom: header.bottom,
       firstTop: cards[0].top,
       lastTop: cards[cards.length - 1].top,
       lefts: cards.map(c => c.left),
@@ -192,6 +200,8 @@ async function assertWalletScroll(page, theme) {
       minScale: Math.min(...cards.map(c => c.scale)),
       scroll: sc.scrollTop,
       scTop: scBox.top,
+      baubleBottom: baubles.length ? Math.max(...baubles) : 0,
+      colors,
     };
   });
 
@@ -199,8 +209,17 @@ async function assertWalletScroll(page, theme) {
   expect(mid.scroll).toBeGreaterThan(80);
   expect(mid.lastTop).toBeLessThan(before.lastTop - 40);
   expect(mid.firstTop).toBeGreaterThan(mid.scTop - 8);
-  expect(mid.tucked, theme + ' top cards tuck at the scroller edge').toBeGreaterThanOrEqual(1);
+  expect(mid.firstTop).toBeGreaterThanOrEqual(mid.headerBottom - 1);
+  if (theme === 'nastya' && mid.baubleBottom) {
+    expect(mid.firstTop, 'Nastya tucked deck stays below hanging garland baubles').toBeGreaterThanOrEqual(mid.baubleBottom + 2);
+  }
+  expect(mid.tucked, theme + ' top cards tuck at the scroller edge').toBeGreaterThanOrEqual(3);
+  expect(mid.tuckedTops[1]).toBeGreaterThan(mid.tuckedTops[0] + 6);
+  expect(mid.tuckedTops[2]).toBeGreaterThan(mid.tuckedTops[1] + 6);
   expect(Math.min(...mid.tuckedTops)).toBeGreaterThanOrEqual(Math.round(mid.scTop) - 8);
+  if (theme === 'nastya') {
+    expect(new Set(mid.colors).size, 'varied Nastya card colors').toBeGreaterThanOrEqual(3);
+  }
   expect(mid.minScale).toBeGreaterThanOrEqual(0.96);
   expect(mid.minScale).toBeLessThanOrEqual(1);
 
@@ -229,9 +248,20 @@ async function assertWalletScroll(page, theme) {
   expect(Math.abs(back.firstTop - before.firstTop)).toBeLessThan(8);
 }
 
-test('Nastya 14-card stack scrolls cards only and tucks the top deck', async ({ page }) => {
+test('Nastya 14-card stack scrolls cards only and tucks the top deck', async ({ page }, info) => {
   await boot(page);
   await assertWalletScroll(page, 'nastya');
+  if (info.project.name === 'webkit') {
+    await page.locator('#scroller').evaluate(el => { el.scrollTop = Math.min(220, el.scrollHeight - el.clientHeight); });
+    await page.waitForFunction(() => {
+      const first = [...document.querySelectorAll('#stack .card')]
+        .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))[0];
+      return first && /scale\(/.test(first.style.transform || '');
+    });
+    const fs = require('fs');
+    fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
+    await page.screenshot({ path: '/opt/cursor/artifacts/nastya-scrolled-wallet.png' });
+  }
 });
 
 test('Anton 14-card stack scrolls cards only and keeps the diagonal tuck', async ({ page }) => {

@@ -292,6 +292,8 @@ body.loading .skeleton{display:block}
 .header-sprig,.header-flake,.title-snow,.garland,#ny-salute{display:none}
 html.ny{background:#f0b7c6;--bg:#f0b7c6}
 html.ny body{background:#f0b7c6 url("assets/ny/background.svg?v=36") center/cover no-repeat}
+html.ny .top{padding-bottom:24px}
+html.ny .scroller{padding-top:22px}
 html.ny .garland{display:block;position:relative;width:calc(100% + 12px);margin:-2px 0 8px -6px;aspect-ratio:600/52;pointer-events:none;overflow:visible}
 html.ny .garland::after{content:"";position:absolute;left:6%;right:6%;top:62%;height:36px;pointer-events:none;z-index:0;
   background:radial-gradient(ellipse at 50% 0%, rgba(248,215,176,.55), rgba(224,122,120,.16) 46%, transparent 72%)}

@@ -191,23 +191,36 @@ function antonShift(i){
   const left=start+Math.max(0, i)*step;
   return Math.round(Math.min(left, maxLeft)-stackLeft);
 }
+function walletPinTop(){
+  const sc=$('#scroller'), header=$('.top');
+  let pin=(sc?sc.getBoundingClientRect().top:0)+4;
+  if(header) pin=Math.max(pin, header.getBoundingClientRect().bottom+2);
+  if(document.documentElement.classList.contains('ny')){
+    document.querySelectorAll('.garland, .garland .bauble').forEach(el=>{
+      const bottom=el.getBoundingClientRect().bottom;
+      if(bottom>0) pin=Math.max(pin, bottom+6);
+    });
+  }
+  return pin;
+}
 function walletTuck(i, naturalY, strip){
   const sc=$('#scroller'), st=$('#stack');
   if(!sc||!st||cur||spread||sc.scrollTop<=0) return {y:naturalY,s:1};
-  const scTop=sc.getBoundingClientRect().top;
   const stTop=st.getBoundingClientRect().top;
-  const pin=scTop+2;
-  const visual=stTop+naturalY;
-  if(visual>=pin-0.4) return {y:naturalY,s:1};
+  const pin=walletPinTop();
+  const TUCK=12;
   let tucked=0;
   for(let k=0;k<i;k++){
-    const ky=k*strip;
-    if(stTop+ky<pin) tucked++;
+    const kVisual=stTop+k*strip;
+    if(kVisual<pin+tucked*TUCK+18) tucked++;
   }
-  const over=pin-visual;
-  const t=Math.min(1, over/Math.max(28, strip*0.55));
+  const slot=pin+tucked*TUCK;
+  const visual=stTop+naturalY;
+  if(visual>=slot+10) return {y:naturalY,s:1};
+  const over=slot+10-visual;
+  const t=Math.min(1, over/Math.max(22, strip*0.38));
   const ease=t*t*(3-2*t);
-  const targetY=pin+tucked*7-stTop;
+  const targetY=slot-stTop;
   const y=naturalY+(targetY-naturalY)*ease;
   const s=1-(0.012+Math.min(3,tucked)*0.008)*ease;
   return {y:Math.round(y*10)/10, s:Math.max(0.96, Math.round(s*1000)/1000)};

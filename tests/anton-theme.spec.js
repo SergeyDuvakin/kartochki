@@ -243,6 +243,23 @@ test('Anton add-card cancel stays compact and the label sits in the frame center
   expect(cancel.dy).toBeLessThanOrEqual(3);
 });
 
+test('Anton default stack shows seven forged plates', async ({ page }, info) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page);
+  await pickTheme(page, 'Антон');
+  await page.locator('#stack .card .kicon').first().waitFor();
+  await page.waitForFunction(() => {
+    const cards = [...document.querySelectorAll('#stack .card')]
+      .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
+    return cards.length >= 7 && cards[cards.length - 1].getBoundingClientRect().left > cards[0].getBoundingClientRect().left + 60;
+  });
+  if (info.project.name === 'webkit') {
+    const fs = require('fs');
+    fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
+    await page.screenshot({ path: '/opt/cursor/artifacts/anton-clean-stack.png' });
+  }
+});
+
 test('seed cards keep distinct knight icons after frequency sort', async ({ page }) => {
   await boot(page);
   await pickTheme(page, 'Антон');
