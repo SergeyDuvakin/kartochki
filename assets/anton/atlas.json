@@ -1,0 +1,225 @@
+{
+  "frames": {
+    "bg_arch_corner": {
+      "x": 193,
+      "y": 1,
+      "w": 48,
+      "h": 48
+    },
+    "bg_battlement": {
+      "x": 209,
+      "y": 181,
+      "w": 64,
+      "h": 24
+    },
+    "bg_ledge": {
+      "x": 275,
+      "y": 181,
+      "w": 64,
+      "h": 16
+    },
+    "bg_pillar": {
+      "x": 131,
+      "y": 1,
+      "w": 14,
+      "h": 64
+    },
+    "bg_wall_tile": {
+      "x": 1,
+      "y": 1,
+      "w": 128,
+      "h": 128
+    },
+    "card_plate_bronze": {
+      "x": 243,
+      "y": 1,
+      "w": 64,
+      "h": 48
+    },
+    "card_plate_crimson": {
+      "x": 309,
+      "y": 1,
+      "w": 64,
+      "h": 48
+    },
+    "card_plate_forest": {
+      "x": 375,
+      "y": 1,
+      "w": 64,
+      "h": 48
+    },
+    "card_plate_gold": {
+      "x": 441,
+      "y": 1,
+      "w": 64,
+      "h": 48
+    },
+    "card_plate_navy": {
+      "x": 1,
+      "y": 131,
+      "w": 64,
+      "h": 48
+    },
+    "card_plate_parchment": {
+      "x": 67,
+      "y": 131,
+      "w": 64,
+      "h": 48
+    },
+    "card_plate_slate": {
+      "x": 133,
+      "y": 131,
+      "w": 64,
+      "h": 48
+    },
+    "emblem_axe": {
+      "x": 321,
+      "y": 131,
+      "w": 32,
+      "h": 32
+    },
+    "emblem_banner": {
+      "x": 147,
+      "y": 1,
+      "w": 44,
+      "h": 52
+    },
+    "emblem_crest": {
+      "x": 355,
+      "y": 131,
+      "w": 32,
+      "h": 32
+    },
+    "emblem_crown": {
+      "x": 389,
+      "y": 131,
+      "w": 32,
+      "h": 32
+    },
+    "emblem_helm": {
+      "x": 423,
+      "y": 131,
+      "w": 32,
+      "h": 32
+    },
+    "emblem_shield": {
+      "x": 457,
+      "y": 131,
+      "w": 32,
+      "h": 32
+    },
+    "emblem_swords": {
+      "x": 1,
+      "y": 181,
+      "w": 32,
+      "h": 32
+    },
+    "emblem_tower": {
+      "x": 35,
+      "y": 181,
+      "w": 32,
+      "h": 32
+    },
+    "frame_barcode": {
+      "x": 199,
+      "y": 131,
+      "w": 40,
+      "h": 40
+    },
+    "frame_button_bronze": {
+      "x": 69,
+      "y": 181,
+      "w": 32,
+      "h": 32
+    },
+    "frame_button_danger": {
+      "x": 103,
+      "y": 181,
+      "w": 32,
+      "h": 32
+    },
+    "frame_button_save": {
+      "x": 137,
+      "y": 181,
+      "w": 32,
+      "h": 32
+    },
+    "frame_card": {
+      "x": 283,
+      "y": 131,
+      "w": 36,
+      "h": 36
+    },
+    "frame_header_bar": {
+      "x": 171,
+      "y": 181,
+      "w": 36,
+      "h": 32
+    },
+    "frame_modal": {
+      "x": 241,
+      "y": 131,
+      "w": 40,
+      "h": 40
+    },
+    "icon_camera": {
+      "x": 341,
+      "y": 181,
+      "w": 16,
+      "h": 16
+    },
+    "icon_check": {
+      "x": 359,
+      "y": 181,
+      "w": 16,
+      "h": 16
+    },
+    "icon_close": {
+      "x": 377,
+      "y": 181,
+      "w": 16,
+      "h": 16
+    },
+    "icon_dots": {
+      "x": 395,
+      "y": 181,
+      "w": 16,
+      "h": 16
+    },
+    "icon_gallery": {
+      "x": 413,
+      "y": 181,
+      "w": 16,
+      "h": 16
+    },
+    "icon_plus": {
+      "x": 431,
+      "y": 181,
+      "w": 16,
+      "h": 16
+    },
+    "icon_search": {
+      "x": 449,
+      "y": 181,
+      "w": 16,
+      "h": 16
+    },
+    "rivet_gold": {
+      "x": 467,
+      "y": 181,
+      "w": 7,
+      "h": 7
+    }
+  },
+  "animations": {},
+  "meta": {
+    "image": "atlas.png",
+    "size": {
+      "w": 512,
+      "h": 256
+    },
+    "padding": 1,
+    "palette": "tools/art/anton/palette.hex",
+    "generatedBy": "tools/art/pack-atlas.mjs"
+  }
+}

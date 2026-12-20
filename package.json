@@ -4,10 +4,13 @@
   "scripts": {
     "test": "playwright test",
     "art:check": "node tools/art/build-ny.mjs --check",
+    "art:anton": "node tools/art/pack-atlas.mjs --in tools/art/anton/frames --out assets/anton --name atlas --palette tools/art/anton/palette.hex --strict",
+    "art:anton:check": "node tools/art/pack-atlas.mjs --in tools/art/anton/frames --out assets/anton --name atlas --palette tools/art/anton/palette.hex --strict --check",
     "test:chromium": "playwright test --project=chromium",
     "test:webkit": "playwright test --project=webkit"
   },
   "devDependencies": {
-    "@playwright/test": "1.58.2"
+    "@playwright/test": "1.58.2",
+    "pngjs": "^7.0.0"
   }
 }

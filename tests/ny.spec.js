@@ -620,27 +620,40 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
         card.dispatchEvent(ev);
       };
       fire('touchstart', y);
-      const steps = 12;
+      const steps = 8;
       for (let i = 1; i <= steps; i++) {
-        await new Promise(res => setTimeout(res, 28));
+        await new Promise(res => setTimeout(res, 16));
         fire('touchmove', y + (dy * i) / steps);
       }
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
-      if (dy > 0) {
-        window.__stretchReady = 'down';
-        await new Promise(res => setTimeout(res, 1100));
-      }
-      if (dy < 0) {
-        window.__compressReady = 'up';
-        await new Promise(res => setTimeout(res, 500));
-      }
-      const mid = tops();
-      const moved = Math.abs(mid[mid.length - 1] - before[before.length - 1]);
-      const seen = [...document.querySelectorAll('.crumb')].filter(el => {
+      let heldSeen = null;
+      const countSeen = () => [...document.querySelectorAll('.crumb')].filter(el => {
         const b = el.getBoundingClientRect();
         const opacity = parseFloat(getComputedStyle(el).opacity || '1');
         return b.width > 1 && opacity > 0.2 && b.top < innerHeight && b.bottom > 0;
       }).length;
+      if (dy > 0) {
+        window.__releaseStretch = false;
+        window.__stretchReady = 'down';
+        await new Promise(res => setTimeout(res, 700));
+        heldSeen = countSeen();
+        await new Promise(res => {
+          const wait = () => window.__releaseStretch ? res() : setTimeout(wait, 16);
+          wait();
+        });
+      }
+      if (dy < 0) {
+        window.__releaseCompress = false;
+        window.__compressReady = 'up';
+        await new Promise(res => setTimeout(res, 500));
+        await new Promise(res => {
+          const wait = () => window.__releaseCompress ? res() : setTimeout(wait, 16);
+          wait();
+        });
+      }
+      const mid = tops();
+      const moved = Math.abs(mid[mid.length - 1] - before[before.length - 1]);
+      const seen = heldSeen == null ? countSeen() : heldSeen;
       fire('touchend', y + dy);
       await new Promise(res => setTimeout(res, 650));
       return {
@@ -659,16 +672,18 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
       if (i === 2) await page.screenshot({ path: path.join(ART, 'ny-stretch-crumbs.png') });
       await page.waitForTimeout(160);
     }
+    await page.evaluate(() => { window.__releaseStretch = true; });
     const down = await downPromise;
     await page.waitForTimeout(700);
     await page.evaluate(() => {
       const sc = document.querySelector('#scroller');
       sc.scrollTop = sc.scrollHeight - sc.clientHeight;
     });
-    const upPromise = gesture(-110);
+    const upPromise = gesture(-180);
     await page.waitForFunction(() => window.__compressReady === 'up');
     await page.waitForTimeout(180);
     await page.screenshot({ path: path.join(ART, 'ny-compress-crumbs.png') });
+    await page.evaluate(() => { window.__releaseCompress = true; });
     const up = await upPromise;
     expect(down.moved, JSON.stringify(down)).toBeGreaterThan(8);
     expect(down.shed, JSON.stringify(down)).toBeGreaterThanOrEqual(6);

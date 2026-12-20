@@ -22,6 +22,8 @@ jobs:
       - run: npm ci
       - name: Holiday palette
         run: npm run art:check
+      - name: Anton atlas
+        run: npm run art:anton:check
       - name: Install Playwright browsers
         run: npx playwright install --with-deps chromium webkit
       - name: Playwright
