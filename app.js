@@ -1,5 +1,5 @@
 'use strict';
-const APP_V = 35;
+const APP_V = 36;
 // «Праздник» follows the device's local date, 14 Dec–15 Jan inclusive. Set NY_FORCE to true to keep it on.
 const NY_FORCE = false;
 const THEME_KEY = 'kartochki_profile_theme';
@@ -162,7 +162,7 @@ function cardW(){
   if(cur) return antonOpenW();
   return antonStackW();
 }
-function cardH(){ return isAnton()?154:Math.round((($('.top').clientWidth||cardW()))/1.586); }
+function cardH(){ return isAnton()?154:Math.round((($('#stack').clientWidth||$('.top').clientWidth||cardW()))/1.586); }
 function antonCardH(i){ return 154; }
 function stackStrip(){ return isAnton()?66:STRIP; }
 function antonIcon(c){
@@ -183,30 +183,55 @@ function antonShift(i){
   if(!isAnton()) return 0;
   const st=$('#stack');
   const stackLeft=st?st.getBoundingClientRect().left:0;
-  const left=26+Math.min(Math.max(0, i), 6)*13;
+  const n=Math.max(1, list.length);
   const maxLeft=Math.max(8, innerWidth-8-cardW());
+  const start=26;
+  const span=Math.max(0, maxLeft-start);
+  const step=n<=7 ? 13 : Math.min(13, span/Math.max(1, n-1));
+  const left=start+Math.max(0, i)*step;
   return Math.round(Math.min(left, maxLeft)-stackLeft);
+}
+function walletTuck(i, naturalY, strip){
+  const sc=$('#scroller'), st=$('#stack');
+  if(!sc||!st||cur||spread||sc.scrollTop<=0) return {y:naturalY,s:1};
+  const scTop=sc.getBoundingClientRect().top;
+  const stTop=st.getBoundingClientRect().top;
+  const pin=scTop+2;
+  const visual=stTop+naturalY;
+  if(visual>=pin-0.4) return {y:naturalY,s:1};
+  let tucked=0;
+  for(let k=0;k<i;k++){
+    const ky=k*strip;
+    if(stTop+ky<pin) tucked++;
+  }
+  const over=pin-visual;
+  const t=Math.min(1, over/Math.max(28, strip*0.55));
+  const ease=t*t*(3-2*t);
+  const targetY=pin+tucked*7-stTop;
+  const y=naturalY+(targetY-naturalY)*ease;
+  const s=1-(0.012+Math.min(3,tucked)*0.008)*ease;
+  return {y:Math.round(y*10)/10, s:Math.max(0.96, Math.round(s*1000)/1000)};
 }
 function hash(s){ let h=2166136261; for(const ch of String(s)) h=Math.imul(h^ch.charCodeAt(0),16777619); return h>>>0; }
 function twinkles(id){ let h=hash(id), o='';
   if(NY){ const kind=['sparkle-white','sparkle-gold'];
     for(let i=0;i<2;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
       const x=24+h%52, y=46+(h>>>8)%36, s=8+(h>>>16)%4, d=8+(h>>>20)%3, dl=1+(h>>>24)%10;
-      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=35" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
+      o+=`<img class="tw ny-spark" alt="" draggable="false" src="assets/ny/${kind[i]}.svg?v=36" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s">`; }
     return o; }
   for(let i=0;i<3;i++){ h=Math.imul(h^(h>>>15),2246822507)>>>0;
   const x=8+h%84, y=12+(h>>>8)%70, s=5+(h>>>16)%5, d=4+(h>>>20)%4, dl=(h>>>24)%50/10;
   o+=`<i class="tw" style="left:${x}%;top:${y}%;--s:${s}px;--d:${d}s;--dl:${dl}s"></i>`; } return o; }
 function snowCap(id){ if(!NY || isAnton()) return '';
   const k='abcd'[hash(id||'x')%4];
-  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=35">`; }
+  return `<img class="snowcap" data-cap="${k}" alt="" draggable="false" src="assets/ny/snow-cap-${k}.svg?v=36">`; }
 function syncCap(el, tall){ const img=el.querySelector('.snowcap'); if(!img) return; const k=img.dataset.cap; if(!k) return;
-  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=35`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
+  const want=`assets/ny/snow-cap-${k}${tall?'-tall':''}.svg?v=36`; if(img.getAttribute('src')!==want) img.setAttribute('src', want); }
 function initial(name){ const s=String(name||'').trim(); return s?[...s][0].toUpperCase():'•'; }
 function faceHTML(v, has){
   const name=esc(v.name||'');
   const bg=has?`<div class="bgclip"><img class="bg" alt="" draggable="false" src="${v.url}" style="${bgStyle(v.crop,v.w,v.h)}"></div>`:'';
-  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=35">`:'';
+  const anton=isAnton()?`<img class="kicon" alt="" draggable="false" src="assets/anton/sprites/emblem_${antonIcon(v)}.png?v=36">`:'';
   const rivets=isAnton()&&!has?'<i class="rivet tl" aria-hidden="true"></i><i class="rivet tr" aria-hidden="true"></i><i class="rivet bl" aria-hidden="true"></i><i class="rivet br" aria-hidden="true"></i>':'';
   const head=has?`<div class="brand"><span class="logo">${esc(initial(v.name))}</span><div class="nm">${name}</div></div><i class="hole" aria-hidden="true"></i><i class="charm" aria-hidden="true"></i>`:(isAnton()?`${anton}<div class="nline"><div class="nm">${name}</div>${tailOf(v)}</div>`:`${anton}<div class="nm">${name}</div>`);
   return `${bg}${rivets}${snowCap(v.id)}${isAnton()?'':twinkles(v.id||'x')}<div class="sheen"></div>${head}${isAnton()&&!has?'':tailOf(v)}<div class="fmt">${esc(FMT_LABEL[v.format]||v.format||'')}</div>`;
@@ -281,7 +306,7 @@ function refreshOpenLift(){
   const layoutTop=st.getBoundingClientRect().top-liftNow;
   st.style.setProperty('--lift', Math.round(want-layoutTop)+'px');
 }
-function resetCardChrome(el){ if(!el) return; el.style.opacity=1; el.style.visibility=''; el.style.pointerEvents=''; }
+function resetCardChrome(el){ if(!el) return; el.style.opacity=1; el.style.visibility=''; el.style.pointerEvents=''; el.style.transformOrigin=''; }
 function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document.documentElement.style.setProperty('--ch',H+'px');
   if(cur){ // open: chosen card to top, others slide down to bottom
     refreshOpenLift();
@@ -298,7 +323,10 @@ function layout(){ const H=cardH(), st=$('#stack'), strip=stackStrip(); document
   list.forEach((c,i)=>{ const el=els.get(c.id); el.classList.toggle('is-last', i === list.length - 1); el.classList.remove('open'); syncCap(el, false); el.style.zIndex=i; el.style.setProperty('--idx', String(i)); resetCardChrome(el); el.style.width=isAnton()?cardW()+'px':''; el.style.height=isAnton()?antonCardH(i)+'px':''; if(el.classList.contains('dragging')) return;
     const squeeze = spread<0 ? spread*0.45 : 0;
     const x=isAnton()?antonShift(i):0;
-    el.style.transform=`translate3d(${x}px,${i*strip + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0)}px,0)`; });
+    const naturalY=i*strip + i*spread*0.45 + (spread>0?spread*0.25:0) + (i===0?squeeze*0.15:0);
+    const pose=walletTuck(i, naturalY, strip);
+    el.style.transformOrigin=pose.s===1?'':'0 0';
+    el.style.transform=pose.s===1?`translate3d(${x}px,${pose.y}px,0)`:`translate3d(${x}px,${pose.y}px,0) scale(${pose.s})`; });
   st.style.height = list.length ? ((list.length-1)*strip+(isAnton()?antonCardH(list.length-1):H))+'px' : '0';
 }
 function syncViewport(){
@@ -316,7 +344,15 @@ function scheduleViewport(){
   viewT2=setTimeout(syncViewport, 280);
   viewT3=setTimeout(syncViewport, 560);
 }
-$('#scroller').addEventListener('scroll', ()=>{ if(isAnton() && !cur) layout(); }, {passive:true});
+let walletScrollT=0;
+$('#scroller').addEventListener('scroll', ()=>{
+  if(cur) return;
+  const st=$('#stack');
+  if(st) st.classList.add('scrolling');
+  layout();
+  clearTimeout(walletScrollT);
+  walletScrollT=setTimeout(()=>{ if(st) st.classList.remove('scrolling'); }, 90);
+}, {passive:true});
 addEventListener('resize', scheduleViewport);
 addEventListener('orientationchange', scheduleViewport);
 if(window.visualViewport){
@@ -1129,7 +1165,7 @@ window.__app={decode,cards:()=>cards,ny:{force:NY_FORCE,on:NY,inSeason:nyInSeaso
 boot(); reconcile().catch(e=>{ console.warn(e); document.body.classList.remove('loading'); render(); }).finally(()=>{ const w=()=>needBwip().then(()=>setTimeout(warmCodes,300)).catch(()=>{}); document.readyState==='complete'?w():addEventListener('load',w,{once:true}); });
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')) try{ navigator.serviceWorker.register('sw.js',{scope:'./',updateViaCache:'none'}).then(r=>r.update&&r.update()).catch(()=>{}); navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){}
 
-document.addEventListener('touchmove',e=>{ if(!window.__noDoc && !e.target.closest('#scroller,.sheet,#crop')) e.preventDefault(); },{passive:false});
+document.addEventListener('touchmove',e=>{ if(!window.__noDoc && !e.target.closest('#scroller,.top,.sheet,#crop')) e.preventDefault(); },{passive:false});
 
 /* ---- candy fx ---- */
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;

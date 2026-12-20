@@ -2,7 +2,7 @@
 //  1) first paint uses the real theme background and theme-color;
 //  2) Anton last-card chrome follows visual stack order after a reorder;
 //  3) switching Anton → Nastya never leaves inline card text colour;
-//  4) Anton last-card titles stay inside the plate and EAN-13 stays readable.
+//  4) Anton last-card titles stay inside the plate, with the emblem on the left.
 const { test, expect } = require('@playwright/test');
 const { boot } = require('./helpers');
 
@@ -172,26 +172,20 @@ test('Anton reorder moves .is-last with the visual bottom card and keeps titles 
   expect(moved.nm.color).not.toBe('rgba(0, 0, 0, 0)');
   expect(moved.nline.top).toBeLessThan(moved.card.top + 48);
 
-  expect(last.icon.left).toBeGreaterThan(last.card.left + last.card.width / 2);
-  expect(last.fmt.display).not.toBe('none');
-  expect(last.fmt.visibility).not.toBe('hidden');
-  expect(last.fmt.opacity).toBeGreaterThan(0.5);
+  expect(last.icon).toBeTruthy();
+  expect(last.icon.left).toBeLessThan(last.card.left + last.card.width / 2);
+  expect(last.fmt.display).toBe('none');
+  if (last.tail) expect(last.tail.display).toBe('none');
   expect(last.nline.right).toBeLessThanOrEqual(last.card.right);
   expect(last.nm.right).toBeLessThanOrEqual(last.card.right);
-  if (last.tail) expect(last.tail.right).toBeLessThanOrEqual(last.card.right);
   expect(last.nline.left).toBeGreaterThanOrEqual(last.card.left);
+  expect(last.nline.left).toBeGreaterThan(last.icon.right - 2);
   const titleFit = await page.evaluate(() => {
     const last = [...document.querySelectorAll('#stack .card')].find(el => el.classList.contains('is-last'));
     const nm = last.querySelector('.nm');
     return { text: nm.textContent, scroll: nm.scrollWidth, client: nm.clientWidth };
   });
   expect(titleFit.scroll, titleFit.text + ' should not ellipsize').toBeLessThanOrEqual(titleFit.client + 1);
-
-  if (!last.dark) {
-    expect(last.fmt.color).toBe('rgb(216, 199, 168)');
-  } else {
-    expect(last.fmt.color).toBe('rgb(58, 49, 40)');
-  }
 });
 
 test('switching Nastya → Anton → Nastya never leaks inline card colour', async ({ page }) => {

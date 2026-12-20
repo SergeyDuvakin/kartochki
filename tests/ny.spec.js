@@ -671,7 +671,7 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
         max: Math.round(sc.scrollHeight - sc.clientHeight),
       };
     }, dy);
-    const downPromise = gesture(110);
+    const downPromise = gesture(180);
     await page.waitForFunction(() => window.__stretchReady === 'down');
     fs.mkdirSync(ART, { recursive: true });
     for (let i = 1; i <= 4; i++) {
