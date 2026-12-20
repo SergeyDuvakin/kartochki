@@ -1321,7 +1321,7 @@ document.addEventListener('visibilitychange',()=>{
       if(!raf) raf=requestAnimationFrame(apply); }
   },{passive:false});
   const end=()=>{
-    if(mode==='pull'||mode==='squash'){ st.classList.remove('pulling'); spread=0; layout(); armFollow(750); }
+    if(mode==='pull'||mode==='squash'){ seedCards(); st.classList.remove('pulling'); spread=0; layout(); armFollow(750); }
     else watchMomentum();
     y0=null; mode=null;
   };
