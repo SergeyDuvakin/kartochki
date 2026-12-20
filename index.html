@@ -13,8 +13,12 @@
 (function(){try{
   var t='nastya';
   try{
+    var q=new URLSearchParams(location.search).get('theme');
     var s=localStorage.getItem('kartochki_profile_theme');
-    if(s==='anton'||s==='anton-iron'||s==='anton-codex'||s==='anton-forge'){
+    if(q && (q==='nastya'||q==='anton'||q.indexOf('anton-')===0)){
+      t=q==='nastya'?'nastya':'anton';
+      localStorage.setItem('kartochki_profile_theme', t);
+    } else if(s==='anton'||s==='anton-iron'||s==='anton-codex'||s==='anton-forge'){
       t='anton';
       if(s!=='anton') localStorage.setItem('kartochki_profile_theme','anton');
     }

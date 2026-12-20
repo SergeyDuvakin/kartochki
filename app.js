@@ -20,7 +20,16 @@ const ANTON_TONE = {
 const ANTON_ICON_SEED = {'АШАН':'swords','Дикси':'helm','Магнит':'shield','Пятёрочка':'crown','SPAR':'axe','Перекрёсток':'tower','METRO':'crest'};
 const ANTON_ICONS = ['swords','helm','shield','crown','axe','tower','crest','banner'];
 function normalizeTheme(t){ return (t==='anton'||t==='anton-iron'||t==='anton-codex'||t==='anton-forge')?'anton':'nastya'; }
-function readTheme(){ try{ const raw=localStorage.getItem(THEME_KEY); const t=normalizeTheme(raw); if(raw && raw!==t) localStorage.setItem(THEME_KEY, t); return t; }catch(e){ return 'nastya'; } }
+function themeFromQuery(){
+  try{
+    const q=new URLSearchParams(location.search).get('theme');
+    if(!q) return null;
+    if(q==='nastya'||q==='anton'||q.startsWith('anton-')) return normalizeTheme(q);
+    return null;
+  }catch(e){ return null; }
+}
+function readTheme(){ try{ const fromQ=themeFromQuery(); if(fromQ){ localStorage.setItem(THEME_KEY, fromQ); return fromQ; } const raw=localStorage.getItem(THEME_KEY); const t=normalizeTheme(raw); if(raw && raw!==t) localStorage.setItem(THEME_KEY, t); return t; }catch(e){ return 'nastya'; } }
+const EMPTY_START = new URLSearchParams(location.search).get('empty') === '1';
 let PROFILE = readTheme();
 function isAnton(){ return PROFILE==='anton'; }
 function nyInSeason(date){ const m=date.getMonth(), d=date.getDate(); return (m===11 && d>=14) || (m===0 && d<=15); }
@@ -114,6 +123,7 @@ function seedCards(){ return (window.SEED||[]).map((d,i)=>({id:'seed'+i,order:i,
 function boot(){ // synchronous first paint: mirror -> seed -> skeleton
   const m=readMirror();
   if(m&&m.length){ cards=m; }
+  else if(EMPTY_START){ try{ localStorage.setItem('seeded','1'); }catch(e){} cards=[]; }
   else if(!localStorage.getItem('seeded') && window.SEED){ cards=seedCards(); }
   if(cards.length) render(); else if(CS) document.body.classList.add('loading'); else render();
 }
@@ -123,17 +133,25 @@ async function reconcile(){ // background sync with CloudStorage, no flicker
   const ck=keys.filter(k=>k.startsWith('c_'));
   const vals=await store.getMany([...ck,'seeded','seedV']); if(!vals){ document.body.classList.remove('loading'); render(); return; }
   let remote=ck.map(k=>{try{return JSON.parse(vals[k])}catch(e){return null}}).filter(Boolean);
-  if(!vals.seeded && window.SEED){ // first launch anywhere: push seed to cloud
-    const have=new Set(remote.map(c=>c.id));
-    const add=seedCards().filter(c=>!have.has(c.id)).map(c=>cards.find(x=>x.id===c.id)||c);
-    await Promise.all(add.map(save)); remote.push(...add);
-    await store.set('seeded','1'); await store.set('seedV',String(SEED_V)); vals.seedV=String(SEED_V);
-  }
-  if(window.SEED && +(vals.seedV||1)<SEED_V){ // later-added preset cards: once, never duplicate or bring back a deleted one
-    const have=new Set(remote.map(c=>c.id)), nums=new Set(remote.map(c=>String(c.number).replace(/\s/g,'')));
-    const add=seedCards().filter((c,i)=>(window.SEED[i].since||1)>+(vals.seedV||1) && !have.has(c.id) && !nums.has(String(c.number)));
-    add.forEach(c=>{ c.order=remote.length+add.indexOf(c); c.upd=Date.now(); });
-    await Promise.all(add.map(save)); remote.push(...add); await store.set('seedV',String(SEED_V));
+  if(EMPTY_START && !remote.length && !(readMirror()||[]).length){ // clean personal link: never inject seed.js cards
+    if(!vals.seeded || +(vals.seedV||1)<SEED_V){
+      await store.set('seeded','1'); await store.set('seedV',String(SEED_V));
+      vals.seeded='1'; vals.seedV=String(SEED_V);
+      try{ localStorage.setItem('seeded','1'); localStorage.setItem('seedV',String(SEED_V)); }catch(e){}
+    }
+  } else {
+    if(!vals.seeded && window.SEED){ // first launch anywhere: push seed to cloud
+      const have=new Set(remote.map(c=>c.id));
+      const add=seedCards().filter(c=>!have.has(c.id)).map(c=>cards.find(x=>x.id===c.id)||c);
+      await Promise.all(add.map(save)); remote.push(...add);
+      await store.set('seeded','1'); await store.set('seedV',String(SEED_V)); vals.seedV=String(SEED_V);
+    }
+    if(window.SEED && +(vals.seedV||1)<SEED_V){ // later-added preset cards: once, never duplicate or bring back a deleted one
+      const have=new Set(remote.map(c=>c.id)), nums=new Set(remote.map(c=>String(c.number).replace(/\s/g,'')));
+      const add=seedCards().filter((c,i)=>(window.SEED[i].since||1)>+(vals.seedV||1) && !have.has(c.id) && !nums.has(String(c.number)));
+      add.forEach(c=>{ c.order=remote.length+add.indexOf(c); c.upd=Date.now(); });
+      await Promise.all(add.map(save)); remote.push(...add); await store.set('seedV',String(SEED_V));
+    }
   }
   localStorage.setItem('seeded','1');
   document.body.classList.remove('loading');
