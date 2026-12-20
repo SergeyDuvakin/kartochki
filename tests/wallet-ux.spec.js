@@ -160,7 +160,14 @@ async function assertWalletScroll(page, theme) {
 
   await page.locator('#scroller').evaluate(el => { el.scrollTop = Math.min(220, el.scrollHeight - el.clientHeight); });
   await page.waitForFunction(() => document.querySelector('#scroller').scrollTop > 80);
-  await page.waitForTimeout(120);
+  await page.waitForFunction(() => {
+    const sc = document.querySelector('#scroller');
+    const first = [...document.querySelectorAll('#stack .card')]
+      .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))[0];
+    if (!first) return false;
+    return first.getBoundingClientRect().top >= sc.getBoundingClientRect().top - 8
+      && /scale\(/.test(first.style.transform || '');
+  });
 
   const mid = await page.evaluate(() => {
     const header = document.querySelector('header.top').getBoundingClientRect();
@@ -206,7 +213,11 @@ async function assertWalletScroll(page, theme) {
 
   await page.locator('#scroller').evaluate(el => { el.scrollTop = 0; });
   await page.waitForFunction(() => document.querySelector('#scroller').scrollTop === 0);
-  await page.waitForTimeout(80);
+  await page.waitForFunction(() => {
+    const first = [...document.querySelectorAll('#stack .card')]
+      .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex))[0];
+    return first && !/scale\(/.test(first.style.transform || '');
+  });
   const back = await page.evaluate(() => {
     const header = document.querySelector('header.top').getBoundingClientRect();
     const first = [...document.querySelectorAll('#stack .card')]
@@ -219,12 +230,12 @@ async function assertWalletScroll(page, theme) {
 }
 
 test('Nastya 14-card stack scrolls cards only and tucks the top deck', async ({ page }) => {
-  await boot(page, { empty: true });
+  await boot(page);
   await assertWalletScroll(page, 'nastya');
 });
 
 test('Anton 14-card stack scrolls cards only and keeps the diagonal tuck', async ({ page }) => {
-  await boot(page, { empty: true });
+  await boot(page);
   await page.evaluate(() => localStorage.setItem('kartochki_profile_theme', 'anton'));
   await assertWalletScroll(page, 'anton');
 });

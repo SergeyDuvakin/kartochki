@@ -166,7 +166,7 @@ test('on the real page no pixel of the snow is dark (flakes over flat blush)', a
   await boot(page);
   await expect(page.locator('#fx .flake').first()).toBeVisible();
   // Flat blush instead of the art behind, cards and header hidden, so only snow can be dark.
-  await page.addStyleTag({ content: 'html.ny body{background:#f0b7c6!important} .scroller{visibility:hidden!important}' });
+  await page.addStyleTag({ content: 'html.ny body{background:#f0b7c6!important} .scroller,.top{visibility:hidden!important}' });
   let worst = 255, dark = 0, frames = 0;
   for (let i = 0; i < 4; i++) {
     await page.waitForTimeout(450);

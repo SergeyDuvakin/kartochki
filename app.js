@@ -344,15 +344,24 @@ function scheduleViewport(){
   viewT2=setTimeout(syncViewport, 280);
   viewT3=setTimeout(syncViewport, 560);
 }
-let walletScrollT=0;
-$('#scroller').addEventListener('scroll', ()=>{
+let walletScrollT=0, walletSeenScroll=-1;
+function syncWalletScroll(){
   if(cur) return;
-  const st=$('#stack');
-  if(st) st.classList.add('scrolling');
+  const sc=$('#scroller'), st=$('#stack');
+  if(!sc||!st) return;
+  walletSeenScroll=sc.scrollTop;
+  st.classList.add('scrolling');
   layout();
   clearTimeout(walletScrollT);
-  walletScrollT=setTimeout(()=>{ if(st) st.classList.remove('scrolling'); }, 90);
-}, {passive:true});
+  walletScrollT=setTimeout(()=>{ st.classList.remove('scrolling'); }, 90);
+}
+$('#scroller').addEventListener('scroll', syncWalletScroll, {passive:true});
+if('onscrollend' in $('#scroller')) $('#scroller').addEventListener('scrollend', syncWalletScroll, {passive:true});
+(function watchWalletScroll(){
+  const sc=$('#scroller');
+  if(sc && !cur && sc.scrollTop!==walletSeenScroll) syncWalletScroll();
+  requestAnimationFrame(watchWalletScroll);
+})();
 addEventListener('resize', scheduleViewport);
 addEventListener('orientationchange', scheduleViewport);
 if(window.visualViewport){
