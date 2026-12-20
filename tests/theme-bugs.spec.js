@@ -90,6 +90,8 @@ async function visualStack(page) {
 }
 
 async function dragNamedUp(page, name, dy) {
+  const card = page.locator('#stack .card', { hasText: name });
+  await card.scrollIntoViewIfNeeded();
   const start = await page.evaluate(name => {
     const el = [...document.querySelectorAll('#stack .card')].find(c => (c.textContent || '').includes(name));
     const r = el.getBoundingClientRect();
@@ -97,10 +99,19 @@ async function dragNamedUp(page, name, dy) {
   }, name);
   await page.mouse.move(start.x, start.y);
   await page.mouse.down();
-  await page.waitForTimeout(480);
+  await page.waitForFunction(cardName => {
+    const el = [...document.querySelectorAll('#stack .card')].find(c => (c.textContent || '').includes(cardName));
+    return !!(el && el.classList.contains('lifted'));
+  }, name);
   await page.mouse.move(start.x, start.y + dy, { steps: 14 });
   await page.mouse.up();
-  await page.waitForTimeout(700);
+  await page.waitForFunction(cardName => {
+    const cards = [...document.querySelectorAll('#stack .card')]
+      .sort((a, b) => Number(a.style.zIndex) - Number(b.style.zIndex));
+    const last = cards[cards.length - 1];
+    const moved = cards.find(c => (c.textContent || '').includes(cardName));
+    return !!(moved && last && moved !== last && !moved.classList.contains('is-last') && last.classList.contains('is-last'));
+  }, name);
 }
 
 test('first paint uses Anton html background and theme-color #121116', async ({ page }) => {
