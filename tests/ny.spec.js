@@ -633,9 +633,9 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
       };
       requestAnimationFrame(watchSeen);
       fire('touchstart', y);
-      const steps = 8;
+      const steps = 5;
       for (let i = 1; i <= steps; i++) {
-        await new Promise(res => setTimeout(res, 16));
+        await new Promise(res => requestAnimationFrame(res));
         fire('touchmove', y + (dy * i) / steps);
       }
       await new Promise(res => requestAnimationFrame(() => requestAnimationFrame(res)));
@@ -671,7 +671,7 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
         max: Math.round(sc.scrollHeight - sc.clientHeight),
       };
     }, dy);
-    const downPromise = gesture(180);
+    const downPromise = gesture(220);
     await page.waitForFunction(() => window.__stretchReady === 'down');
     fs.mkdirSync(ART, { recursive: true });
     for (let i = 1; i <= 4; i++) {
@@ -686,7 +686,7 @@ test('a fitted iPhone stack sheds snow when stretched and when compressed', asyn
       const sc = document.querySelector('#scroller');
       sc.scrollTop = sc.scrollHeight - sc.clientHeight;
     });
-    const upPromise = gesture(-180);
+    const upPromise = gesture(-220);
     await page.waitForFunction(() => window.__compressReady === 'up');
     await page.waitForTimeout(180);
     await page.screenshot({ path: path.join(ART, 'ny-compress-crumbs.png') });
