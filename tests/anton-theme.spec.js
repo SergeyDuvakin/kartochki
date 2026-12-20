@@ -205,6 +205,44 @@ test('Anton header buttons share one row, size, and gap', async ({ page }) => {
   expect(boxes[2].left - boxes[1].right).toBe(8);
 });
 
+test('Anton add-card cancel stays compact and the label sits in the frame center', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await boot(page);
+  await pickTheme(page, 'Антон');
+  await page.click('#addBtn');
+  await page.locator('#addMenu:not(.hidden)').waitFor();
+  const cancel = await page.evaluate(() => {
+    const btn = document.querySelector('#addMenu .cancel');
+    const sheet = document.querySelector('#addMenu .sheet');
+    const r = btn.getBoundingClientRect();
+    const s = sheet.getBoundingClientRect();
+    const cs = getComputedStyle(btn);
+    const range = document.createRange();
+    range.selectNodeContents(btn);
+    const t = range.getBoundingClientRect();
+    return {
+      text: btn.textContent.trim(),
+      display: cs.display,
+      align: cs.alignItems,
+      justify: cs.justifyContent,
+      height: Math.round(r.height),
+      width: Math.round(r.width),
+      sheetW: Math.round(s.width),
+      dx: Math.abs((t.left + t.right) / 2 - (r.left + r.right) / 2),
+      dy: Math.abs((t.top + t.bottom) / 2 - (r.top + r.bottom) / 2),
+    };
+  });
+  expect(cancel.text).toBe('Отмена');
+  expect(cancel.display).toBe('flex');
+  expect(cancel.align).toBe('center');
+  expect(cancel.justify).toBe('center');
+  expect(cancel.height).toBeGreaterThanOrEqual(42);
+  expect(cancel.height).toBeLessThanOrEqual(46);
+  expect(cancel.width).toBeLessThan(cancel.sheetW - 40);
+  expect(cancel.dx).toBeLessThanOrEqual(2);
+  expect(cancel.dy).toBeLessThanOrEqual(3);
+});
+
 test('seed cards keep distinct knight icons after frequency sort', async ({ page }) => {
   await boot(page);
   await pickTheme(page, 'Антон');

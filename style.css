@@ -766,13 +766,28 @@ html[data-user-theme="anton"] .ctx-sec{
 }
 html[data-user-theme="anton"] .ctx-rule{border:0;margin:6px 0;height:2px;background:#9e7647}
 html[data-user-theme="anton"] .cgroup,
-html[data-user-theme="anton"] .cancelbtn,
-html[data-user-theme="anton"] .cancel,
 html[data-user-theme="anton"] .toast,
 html[data-user-theme="anton"] .bkoffer{
   background:transparent;color:#efe4cc;border-radius:0;
   border:26px solid transparent;border-image:url("assets/anton/sprites/frame_modal.png?v=36") 13 fill / 26px;
   image-rendering:pixelated;backdrop-filter:none;
+}
+html[data-user-theme="anton"] .cancel,
+html[data-user-theme="anton"] .cancelbtn{
+  display:flex;align-items:center;justify-content:center;
+  line-height:1;height:44px;min-height:44px;
+  margin:12px auto 0;padding:0 18px;
+  color:#efe4cc;font-weight:700;font-size:16px;text-shadow:0 2px 0 #121116;
+  background:transparent;border-radius:0;box-shadow:none;
+  border:12px solid transparent;
+  border-image:url("assets/anton/sprites/frame_button_bronze.png?v=36") 8 fill / 12px;
+  image-rendering:pixelated;
+}
+html[data-user-theme="anton"] #addMenu .cancel{
+  width:168px;max-width:calc(100% - 24px);
+}
+html[data-user-theme="anton"] .cancelbtn{
+  width:100%;margin-top:8px;
 }
 html[data-user-theme="anton"] .cbtn{color:#e0b96d;font-family:"Tektur",ui-sans-serif,system-ui,sans-serif;font-weight:600}
 html[data-user-theme="anton"] .cbtn.danger{color:#efe4cc}
